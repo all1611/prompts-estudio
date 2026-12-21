@@ -36,12 +36,6 @@ h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:
 .ring .val{stroke:var(--ok);transition:stroke-dashoffset .18s ease}
 .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
 main{max-width:720px;margin:0 auto;padding:16px 16px 56px}
-.master{background:linear-gradient(135deg,#1B2742,#17294F);border:1px solid var(--line2);border-radius:18px;padding:14px;margin:18px 0 4px;box-shadow:var(--shadow)}
-.master button.main{width:100%;min-height:52px;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(120deg,#2ED573,#00C2D1);color:#04281A;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(46,213,115,.28);transition:filter .18s}
-.master button.main:hover{filter:brightness(1.07)}
-.master details.prompt{margin-top:4px}
-.master details.prompt summary{justify-content:center}
-.drivepath{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--faint);margin:12px 0 -6px;word-break:break-all}
 .extrahead{margin:28px 2px 12px}
 .extrahead h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:9px;line-height:1.3}
 .extrahead h2 svg{color:var(--ok);flex:none}
@@ -351,21 +345,18 @@ function extraReason(c,dayKey){
 }
 function slugWord(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(x){return x.length>2})[0]||"tema";return w}
 function mdName(key,n,topic){var pre=SUBJECTS[key].md;if(key==="mp")pre=(n>=15&&n<=24&&n!==19)||n===27?"cpp":"java";return pre+"_bloque-"+String(n).padStart(2,"0")+"_"+slugWord(topic)+".md"}
-var DRIVE_FOLDER={mate:"pdf-M1",electronica:"pdf-FE",mp:"pdf-MP",fisica:"pdf-Fisica",redes:"pdf-redes"};
-function drivePath(key){return "UHU-PDFs/"+DRIVE_FOLDER[key]}
 function promptFor(key,n){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
- return "Actúa como agente conectado a mi Google Drive. Antes de empezar, busca y lee tú mismo en mi Drive, en la carpeta «UHU-PDFs» y dentro de ella en la subcarpeta «"+DRIVE_FOLDER[key]+"» (la de "+s.name+"), estos archivos exactos por su nombre literal:\n"+
- files.map(function(f){return "- "+f}).join("\n")+"\n"+
- "No me pidas que te los adjunte ni que te los suba: localízalos y léelos tú en Drive (ruta: "+drivePath(key)+"). Si no encuentras alguno de esos archivos exactos, dime cuál falta y para ahí: no sigas con el bloque ni te inventes su contenido.\n\n"+
- "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con esos archivos de Drive que acabas de leer.\n\n"+
+ return "Te adjunto los PDF de este bloque:\n"+
+ files.map(function(f){return "- "+f}).join("\n")+"\n\n"+
+ "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con los PDF que te adjunto.\n\n"+
  "Bloque "+n+" de "+s.short+": "+topic+". Es un bloque cerrado de 45 minutos. Responde siempre en español, claro y directo.\n\n"+
  "TEORÍA POR PARTES (formato obligatorio):\n"+
  "- Divide la teoría de este bloque en conceptos y explícame UN solo concepto por mensaje. No sigas al siguiente hasta que yo te escriba «sigue».\n"+
  "- Cada mensaje empieza con la cabecera «**X/N — Nombre del concepto**» (X = concepto actual, N = total de conceptos del bloque).\n"+
  "- Lenguaje simple, sin citar páginas ni apartados de los PDF.\n"+
  "- En cada concepto incluye un mini ejemplo de contraste: el caso correcto frente a la trampa típica de examen.\n"+
- "- Si algo necesario no viene en esos PDF de Drive, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)». No te bloquees diciendo que no está.\n"+
+ "- Si algo necesario no viene en los PDF que te adjunto, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)». No te bloquees diciendo que no está.\n"+
  "- Cierra cada concepto con «Resumen en una frase:» y la pregunta puente «¿Lo pillas o te queda alguna duda antes de pasar a [siguiente concepto]?». En el último concepto, la pregunta puente lleva a los ejercicios del bloque.\n\n"+
  "EJERCICIOS Y COMPROBACIÓN:\n"+
  "- Después de la teoría, guíame por los ejercicios de este bloque ("+files.join(" · ")+") de uno en uno.\n"+
@@ -375,46 +366,6 @@ function promptFor(key,n){
  "AL TERMINAR EL BLOQUE:\n"+
  "- Cuando acabemos teoría y ejercicios, entrégame el resumen del bloque en un archivo Markdown llamado exactamente «"+mdName(key,n,topic)+"», con lo esencial: conceptos, fórmulas o sintaxis clave, trampas típicas y los ejercicios hechos con su idea de resolución.\n\n"+
  "Empieza ahora con el primer concepto del bloque, con su cabecera «**1/N — …**».";
-}
-function masterPromptForDay(dayKey,entry){
- var list=[],i=0;
- entry.forEach(function(it,idx){
-  i++;
-  if(typeof it==="string"){
-   list.push(i+". Repaso: "+it+(TIMES[idx]?" ("+TIMES[idx]+")":"")+"\n   Sin PDF nuevos: guíame repasando mis resúmenes MD y los fallos apuntados.");
-   return;
-  }
-  var key=it[0],n=it[1],s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),files=parts[1].split("; ");
-  list.push(i+". "+s.name+" — Bloque "+String(n).padStart(2,"0")+": "+parts[0]+(TIMES[idx]?" ("+TIMES[idx]+", 45 min)":" (45 min)")+
-   "\n   Drive: carpeta «UHU-PDFs» > subcarpeta «"+DRIVE_FOLDER[key]+"» (ruta: "+drivePath(key)+")"+
-   "\n   Archivos exactos que tienes que buscar y leer tú en Drive, por su nombre literal:\n"+
-   files.map(function(f){return "   - "+f}).join("\n")+
-   "\n   MD al terminar este bloque: «"+mdName(key,n,parts[0])+"»");
- });
- return "Actúa como agente conectado a mi Google Drive y como mi tutor de estudio para los exámenes de enero de 2027 (Universidad de Huelva). Responde siempre en español, claro y directo.\n\n"+
- "Hoy, "+fmtLong(parseISO(dayKey)).toLowerCase()+", me tocan estos bloques, en este orden exacto:\n\n"+
- list.join("\n\n")+"\n\n"+
- "CÓMO LO HACEMOS:\n"+
- "- Haz los bloques de uno en uno y en ese orden. No empieces el siguiente bloque hasta que terminemos el anterior y yo te escriba «sigue».\n"+
- "- Al llegar a cada bloque, busca y lee tú mismo en mi Drive los archivos exactos indicados para ese bloque, en «UHU-PDFs» y su subcarpeta de asignatura. No me pidas que te los adjunte ni que te los suba.\n"+
- "- Si no encuentras alguno de esos archivos exactos, dime cuál falta y para ahí: no sigas con ese bloque ni te inventes su contenido.\n"+
- "- Cada bloque es cerrado, de 45 minutos: solo su tema, sin mezclar bloques ni asignaturas.\n\n"+
- "TEORÍA POR PARTES (formato obligatorio en cada bloque):\n"+
- "- Divide la teoría del bloque en conceptos y explícame UN solo concepto por mensaje. No sigas al siguiente hasta que yo te escriba «sigue».\n"+
- "- Cada mensaje empieza con la cabecera «**X/N — Nombre del concepto**» (X = concepto actual, N = total de conceptos del bloque).\n"+
- "- Lenguaje simple, sin citar páginas ni apartados de los PDF.\n"+
- "- En cada concepto incluye un mini ejemplo de contraste: el caso correcto frente a la trampa típica de examen.\n"+
- "- Si algo necesario no viene en los PDF de Drive de ese bloque, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)». No te bloquees diciendo que no está.\n"+
- "- Cierra cada concepto con «Resumen en una frase:» y la pregunta puente «¿Lo pillas o te queda alguna duda antes de pasar a [siguiente concepto]?». En el último concepto del bloque, la pregunta puente lleva a los ejercicios de ese bloque.\n\n"+
- "EJERCICIOS Y COMPROBACIÓN (en cada bloque, después de su teoría):\n"+
- "- Guíame por los ejercicios de ese bloque, de uno en uno, usando los archivos de Drive indicados para él.\n"+
- "- Dame pistas primero, nunca la solución completa de golpe: solo el siguiente paso, la fórmula o el error que estoy cometiendo. La solución entera solo si te la pido o si te enseño mi intento y sigo atascado.\n"+
- "- Si te enseño mi resolución, corrígela paso a paso marcando dónde está el primer error y por qué.\n"+
- "- Explica el porqué: qué condición hay que comprobar y qué error típico de examen hay que evitar.\n\n"+
- "AL TERMINAR CADA BLOQUE:\n"+
- "- Entrégame el resumen de ese bloque en un archivo Markdown con el nombre exacto indicado en la lista para ese bloque, con lo esencial: conceptos, fórmulas o sintaxis clave, trampas típicas y los ejercicios hechos con su idea de resolución.\n"+
- "- Después del MD, para y espera a que yo te escriba «sigue» antes de buscar en Drive los archivos del siguiente bloque y empezar con él. Si era el último bloque de hoy, dímelo y cerramos el día.\n\n"+
- "Empieza ahora con el primer bloque de la lista: busca y lee en Drive sus archivos exactos y, si los tienes, arranca con su primer concepto, con la cabecera «**1/N — …**».";
 }
 function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var ICO={
@@ -436,7 +387,6 @@ function card(key,n,time,isToday,extra){
  (time?'<span class="time">'+time+" · 45 min</span>":"")+"</div>"+
  '<h3 class="ttl">'+esc(parts[0])+"</h3>"+
  (extra?'<p class="reason">'+esc(extra.reason)+"</p>":"")+
- '<p class="drivepath">Drive · '+esc(drivePath(key))+"</p>"+
  '<ul class="files">'+files+"</ul>"+
  '<div class="actions"><button class="main" data-copy="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt y abrir Gemini</button>"+
  '<button class="ghost" data-copy="'+id+'">'+ICO.copy+"Solo copiar</button></div>"+
@@ -494,11 +444,6 @@ function renderDay(){
    html+='<p class="daymeta">Día de examen</p><article class="card special exam"><div class="icon">'+ICO.cal+'</div><h3 class="ttl">'+esc(entry.replace("EXAMEN ",""))+'</h3><p>Llega con tiempo y respira: el trabajo ya está hecho.</p><span class="count">'+count+"</span></article>";
   }
  }else{
-  var hasMaster=entry.some(function(it){return Array.isArray(it)});
-  if(hasMaster){
-   html+='<div class="master"><button class="main" data-master="1">'+ICO.spark+(isToday?"Prompt maestro de hoy":"Prompt maestro de este día")+'</button>'+
-   '<details class="prompt"><summary>Ver el prompt maestro completo'+ICO.chev+"</summary><pre>"+esc(masterPromptForDay(key,entry))+"</pre></details></div>";
-  }
   html+='<p class="daymeta">'+(isToday?'<span class="tag">Hoy</span>':"")+entry.length+(entry.length===1?" bloque":" bloques")+" · 45 min cada uno</p>";
   entry.forEach(function(it,i){
    if(typeof it==="string")html+='<article class="card'+(isToday?" today":"")+'" style="--c:#93B4FF"><div class="subjbig">Repaso</div><div class="meta"><span class="chip">Repaso</span>'+(isToday?'<span class="hoy">Hoy</span>':"")+'</div><h3 class="ttl">'+esc(it)+'</h3><p class="daymeta" style="margin:8px 0 2px">Sin prompt nuevo: repasa tus resúmenes MD y los fallos apuntados.</p></article>';
@@ -608,12 +553,6 @@ function copyText(txt){
  return ok;
 }
 function bind(root){
- root.querySelectorAll("[data-master]").forEach(function(b){
-  b.onclick=function(){
-   var ok=copyText(masterPromptForDay(iso(cur),CAL[iso(cur)]));
-   toast(ok?"Prompt maestro copiado":"No se pudo copiar: ábrelo en «Ver el prompt maestro completo»");
-  };
- });
  root.querySelectorAll("[data-copy]").forEach(function(b){
   b.onclick=function(){
    var p=b.getAttribute("data-copy").split("-"),n=+p.pop(),key=p.join("-");
