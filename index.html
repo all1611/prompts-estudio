@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Prompts de estudio</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#0B0F1A;--card:#151E33;--elev:#1B2742;--inset:#0E1628;
+ --line:#26335A;--line2:#3B4F8A;
+ --txt:#F2F5FF;--mut:#A9B4D0;--faint:#8492B8;
+ --acc:#4F7CFF;--acc-soft:#93B4FF;--ok:#2ED573;--warn:#FFB020;
+ --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--txt);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;
+ background:radial-gradient(900px 520px at 50% -120px,#111A2E 0%,var(--bg) 62%) fixed,var(--bg);
+ padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--acc-soft);outline-offset:2px}
+svg{display:block}
+header{position:sticky;top:0;z-index:20;background:rgba(11,15,26,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:720px;margin:0 auto;padding:14px 16px 12px;display:flex;align-items:center;gap:14px}
+.htitle{flex:1;min-width:0}
+h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0}
+.sub{color:var(--mut);font-size:12.5px;margin:3px 0 0}
+.ringbox{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.ringbox span{font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.ring{position:relative;width:52px;height:52px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--line)}
+.ring .val{stroke:var(--ok);transition:stroke-dashoffset .18s ease}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 16px 56px}
+.master{background:linear-gradient(135deg,#1B2742,#17294F);border:1px solid var(--line2);border-radius:18px;padding:14px;margin:18px 0 4px;box-shadow:var(--shadow)}
+.master button.main{width:100%;min-height:52px;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(120deg,#2ED573,#00C2D1);color:#04281A;font-size:15.5px;font-weight:800;box-shadow:0 6px 18px rgba(46,213,115,.28);transition:filter .18s}
+.master button.main:hover{filter:brightness(1.07)}
+.master details.prompt{margin-top:4px}
+.master details.prompt summary{justify-content:center}
+.drivepath{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--faint);margin:12px 0 -6px;word-break:break-all}
+.extrahead{margin:28px 2px 12px}
+.extrahead h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:9px;line-height:1.3}
+.extrahead h2 svg{color:var(--ok);flex:none}
+.extrahead p{color:var(--mut);font-size:12.5px;margin:5px 0 0}
+.card.extra{border-color:var(--line2)}
+.extrabadge{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#052E16;background:var(--ok);border-radius:999px;padding:2px 9px}
+.reason{color:var(--mut);font-size:12.5px;margin:7px 0 0}
+.pill{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.pill button:active{transform:none}
+.pill .nav{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut);transition:background .18s,color .18s}
+.pill .nav:hover,.pill .nav:active{background:var(--elev);color:var(--txt)}
+.pill .datebtn{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;text-align:center;padding:2px 4px;line-height:1.25;border-radius:999px;transition:background .18s}
+.pill .datebtn:hover,.pill .datebtn:active{background:var(--elev)}
+#todayBtn{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--elev);border:1px solid var(--line2);font-weight:700;font-size:14px;transition:background .18s}
+#todayBtn:hover{background:#22315a}
+.calwrap{position:relative;width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut);transition:background .18s,color .18s}
+.calwrap:hover,.calwrap:active,.calwrap:focus-within{background:var(--elev);color:var(--txt)}
+.calwrap svg{pointer-events:none;flex:none}
+#date{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:transparent;color-scheme:dark;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#date:focus,#date:focus-visible{outline:none}
+#date::-webkit-datetime-edit{opacity:0}
+#date::-webkit-calendar-picker-indicator{opacity:0;width:48px;height:48px;margin:0;padding:0;cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--shadow);margin-top:10px}
+.week button{min-width:0;min-height:56px;border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid transparent;transition:background .18s,border-color .18s}
+.week button:hover{background:var(--elev)}
+.week .wd{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.week .dn{font-size:15px;font-weight:600;line-height:1.2}
+.week .dots{display:flex;gap:3px;justify-content:center;align-items:center;height:7px}
+.week .dots i{width:5px;height:5px;border-radius:50%}
+.week button.sel{background:var(--elev);border-color:var(--line2)}
+.week button.is-today .dn{color:var(--acc-soft)}
+.daymeta{color:var(--mut);font-size:12.5px;margin:18px 2px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daymeta .tag{color:#0B0F1A;background:var(--acc-soft);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 9px}
+.card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px 19px;margin-bottom:12px;box-shadow:var(--shadow);transition:opacity .18s,border-color .18s}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--acc))}
+.card.today{border-color:var(--line2);box-shadow:var(--shadow),0 0 0 1px var(--line2)}
+.card.done{opacity:.55}
+.card.done .ttl{text-decoration:line-through;text-decoration-color:rgba(169,180,208,.6);text-decoration-thickness:1.5px}
+.card.done .main{background:#26335A;color:var(--mut)}
+.subjbig{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 9px;color:color-mix(in srgb,var(--c) 42%,#fff)}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:3px 10px;
+ color:color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.bloque{font-size:12.5px;font-weight:600;color:var(--mut)}
+.hoy{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc-soft);border:1px solid var(--line2);border-radius:999px;padding:2px 9px}
+.time{margin-left:auto;font-size:12.5px;color:var(--faint);font-weight:600;white-space:nowrap}
+.ttl{font-size:17px;font-weight:700;line-height:1.32;letter-spacing:-.01em;margin:10px 0 0}
+.files{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;gap:8px;align-items:flex-start;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#C7D2F2;background:var(--inset);border:1px solid #1C2947;border-radius:8px;padding:6px 8px}
+.files svg{flex:none;color:var(--faint);margin-top:1px}
+.files span{word-break:break-all;min-width:0}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+.actions button{min-height:48px;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;transition:filter .18s,background .18s}
+.actions .main{width:100%;background:linear-gradient(120deg,#4F7CFF,#6A5CFF);color:#fff;font-size:15px;font-weight:700;box-shadow:0 6px 18px rgba(79,124,255,.32)}
+.actions .main:hover{filter:brightness(1.08)}
+.actions .ghost{width:100%;min-height:44px;background:transparent;border:1px solid var(--line2);color:#C7D2F2;font-weight:600}
+.actions .ghost:hover{background:var(--elev)}
+.cardfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+label.chk{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;color:var(--mut);font-weight:600}
+label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ok);cursor:pointer;flex:none}
+details.prompt summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-weight:600;list-style:none;padding:0 4px}
+details.prompt summary::-webkit-details-marker{display:none}
+details.prompt summary svg{transition:transform .18s;color:var(--faint)}
+details.prompt[open] summary svg{transform:rotate(180deg)}
+details.prompt{flex:1;min-width:200px}
+details.prompt pre{margin:2px 0 6px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:12.5px;line-height:1.55;color:#D7E0F5;max-height:420px;overflow:auto}
+.special{text-align:center;padding:30px 20px 26px}
+.special::before{display:none}
+.special .icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--elev);border:1px solid var(--line2);color:var(--acc-soft)}
+.special .ttl{margin:0;font-size:20px}
+.special p{color:var(--mut);margin:7px 0 0}
+.special.exam{border-color:var(--warn);box-shadow:var(--shadow),0 0 0 1px rgba(255,176,32,.45)}
+.special.exam .icon{color:var(--warn);border-color:rgba(255,176,32,.5)}
+.special .count{display:inline-block;margin-top:14px;font-weight:700;color:var(--warn);border:1px solid rgba(255,176,32,.5);border-radius:999px;padding:5px 15px;background:rgba(255,176,32,.08)}
+.empty{background:var(--card);border:1px dashed var(--line2);border-radius:18px;padding:26px 20px;text-align:center;color:var(--mut)}
+h2.all{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:30px 2px 4px}
+.progress{height:8px;background:var(--elev);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#4F7CFF,#6A5CFF);border-radius:99px;transition:width .18s ease}
+details.subj{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+details.subj>summary{min-height:56px;display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none;padding:10px 16px}
+details.subj>summary::-webkit-details-marker{display:none}
+details.subj .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c)}
+details.subj .sname{flex:1;min-width:0}
+details.subj .sname b{display:block;font-size:15px;line-height:1.3}
+details.subj .sname span{font-size:12.5px;color:var(--faint)}
+details.subj .scount{font-size:12.5px;font-weight:700;color:var(--mut);background:var(--elev);border:1px solid var(--line);border-radius:999px;padding:3px 11px;white-space:nowrap}
+details.subj>summary>svg{color:var(--faint);transition:transform .18s;flex:none}
+details.subj[open]>summary>svg{transform:rotate(180deg)}
+.subjbar{height:5px;background:var(--inset)}
+.subjbar i{display:block;height:100%;background:var(--c);transition:width .18s ease}
+.subjbody{padding:12px 12px 2px}
+.subjbody .card{background:var(--elev)}
+.subjbody .files li{background:var(--inset)}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ok);color:#052E16;font-weight:700;font-size:14.5px;padding:13px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:30;max-width:92vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.err{background:#FF5C5C;color:#2E0505}
+label.chk input:disabled{opacity:.45;cursor:wait}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:700px){main{padding-top:22px}.card{padding:18px 18px 16px 21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}button:active{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+<div class="htitle"><h1>Prompts de estudio</h1><p class="sub">Exámenes de enero 2027 · bloques de 45 min · móvil fuera</p></div>
+<div class="ringbox"><div class="ring" role="img" aria-label="Progreso del día seleccionado">
+<svg width="52" height="52" viewBox="0 0 52 52" fill="none"><circle class="track" cx="26" cy="26" r="21" stroke-width="5"/><circle class="val" id="ringval" cx="26" cy="26" r="21" stroke-width="5" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95"/></svg>
+<b id="ringtxt">0/0</b></div><span>del día</span></div>
+</div></header>
+<main>
+<div class="pill">
+<button class="nav" id="prev" aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg></button>
+<button type="button" class="datebtn" id="datebtn" aria-label="Elegir fecha"></button>
+<button type="button" id="todayBtn">Hoy</button>
+<div class="calwrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="date" min="2026-12-18" max="2027-01-21" aria-label="Calendario"></div>
+<button class="nav" id="next" aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg></button>
+</div>
+<div class="week" id="week" aria-label="Semana"></div>
+<div id="day"></div>
+<h2 class="all">Todos los bloques por asignatura</h2>
+<p class="daymeta" id="progmeta" style="margin-top:0"></p>
+<div class="progress"><i id="progbar"></i></div>
+<div id="all"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var SUBJECTS={
+ mate:{name:"Matemáticas I",short:"Mate",exam:"11/01 · 10:00",color:"#4F7CFF",md:"matematicas",blocks:[
+  "Complejos I: módulo, argumento y forma polar|Prob_complejos (Ej. 1, 2, 3 y 6)",
+  "Complejos II: raíces y logaritmo|Prob_complejos (Ej. 10 y 11) + Ej. 1 de los 4 modelos de examen",
+  "Límites, continuidad y Bolzano|Ejercicios de límites/continuidad (Ej. 1, 5, 6 y 8)",
+  "Derivabilidad, L'Hôpital y estudio de función|Ejercicios del Tema 3 (Ej. 5, 7 y 28)",
+  "Taylor: fórmula y resto de Lagrange|Prob_Taylor (ejemplos y Ej. 1)",
+  "Derivación implícita y optimización|Modelo 3 Ej. 5 + Modelo 4 Ej. 3",
+  "Integrales indefinidas|EJERCICIOST6 (Ej. 1-8, 12, 13, 27, 28 y 29)",
+  "Integrales definidas, TFC y Riemann|Modelo 4 Ej. 4 + convII Ej. 4",
+  "Aplicaciones: áreas y volúmenes|Boletín de aplicaciones (Ej. 1, 2, 4, 5 y 7) + Modelo 1 Ej. 3",
+  "Series numéricas: criterios de convergencia|Ejercicios de series (Ej. 10-14)",
+  "Series alternadas y de potencias|Modelo 1 Ej. 5a + Modelo 3 Ej. 6 + convII Ej. 6",
+  "Simulacro A completo sin apuntes|Modelo 4 de examen completo",
+  "Simulacro B completo sin apuntes|Examen convII completo"]},
+ mp:{name:"Metodología de la programación",short:"MP",exam:"12/01 · 10:00",color:"#2ED573",md:"mp",blocks:[
+  "Java básico: Persona/Fecha|Examen Feb18 (Persona/Fecha)",
+  "equals vs == en Java|Examen Feb18",
+  "final y mutabilidad|Examen Feb18 apartados 1-4",
+  "Copias defensivas|Examen Feb18 apartado 5",
+  "Cloneable: Rectangulo|Ejercicios de Cloneable (Rectangulo)",
+  "clone con final: Base/Hija|Ejercicios de clone (Base/Hija)",
+  "Arrays: telefonos|Examen Feb21 (telefonos)",
+  "Herencia: Persona/Alumno|Examen Feb15 (Persona/Alumno)",
+  "Documento-Libro parte 1|Examen Ene24 (Documento-Libro)",
+  "Documento-Libro: clone, equals y toString|Examen Ene24 (Documento-Libro)",
+  "Clases abstractas: Figura/Circulo|Ejercicios de abstractas (Figura/Circulo)",
+  "Interfaces: Parlanchin|Ejercicios de interfaces (Parlanchin)",
+  "Detección de errores|Examen Feb21 + Ene26 (Edificio)",
+  "main C++ → Java|Examen Ene24 (main)",
+  "C++ const: socio|Ejercicios C++ (socio con const)",
+  "Regla de tres con char*|Ejercicios C++ (cad char*)",
+  "Operadores: Punto reto42|Ejercicios C++ (Punto, reto42)",
+  "Cast: Fraccion|Ejercicios C++ (Fraccion)",
+  "static: CuentaAzul/Verde|Ejercicios de static (CuentaAzul/Verde)",
+  "Arrays de objetos vs punteros: Agenda|Ejercicios C++ (Agenda)",
+  "Herencia: Trabajador|Ejercicios C++ (Trabajador)",
+  "Polimorfismo: Empresa bajaClientesVIP|Examen Feb21 (Empresa)",
+  "Plantillas: Jugador/Pila|Examen Feb21 (Jugador/Pila)",
+  "Excepciones C++: Fecha|Examen Feb21 (Fecha)",
+  "Excepciones Java: HiloEjecucion|Ejercicios Java (HiloEjecucion)",
+  "Trazas de excepciones|Examen Ene24 (excepciones)",
+  "Simulacro C++: Libro|Examen Ene26 (Libro)",
+  "Simulacro Java|Exámenes Feb18 + Ene26",
+  "Simulacro Java: Libro|Examen Ene24 (Libro)",
+  "Simulacro mixto: excepciones|Exámenes Feb21 + Ene24 (excepciones)"]},
+ fisica:{name:"Física",short:"Física",exam:"13/01 · 10:00",color:"#B388FF",md:"fisica",blocks:[
+  "Ohm, potencia y divisores|T4_Teoria_CC-2.pptx (4.2 y 4.3); T4_Teoria_CC-3.pptx (4.4.2 y 4.4.3); T4_Boletin Problemas 2 y 4",
+  "Kirchhoff y potenciales|T4_Teoria_CC-3.pptx (4.4.1 y 4.4.2); T4_Boletin Problemas 6 y 7",
+  "Ejercicio dado parte 1: C, L y mallas|T8_Teoria_redes-2.pptx (8.2.1 y 8.3); T8_Examen-resuelto_Conv1-y-3-Problema-3.pdf (primera mitad)",
+  "Ejercicio dado parte 2 y en blanco|T8_Examen-resuelto_Conv1-y-3-Problema-3.pdf (segunda mitad)",
+  "Thevenin y Norton|T8_Teoria_redes-1.pptx (8.1.1 y 8.1.3); T8_Teoria_redes-2.pptx (8.2.1); T8_Boletin Problemas 4 y 5",
+  "Zener, LED y modelización|T9_Boletin Problemas 9 y 10; T0_Examen_Conv-II-2526 Problema 4",
+  "Simulacro P3+P4 sin apuntes|INF_EX_2021_SEP Problema 4; INF_EX_2425_CONV_2 Problema 3",
+  "Corrección y remate|INF_EX_2425_CONV_2 Problema 4"]},
+ redes:{name:"Fundamentos de redes",short:"Redes",exam:"18/01 · 10:00",color:"#00C2D1",md:"redes",blocks:[
+  "IPv4: clases, máscaras y AND|T5_Ejercicios_Subredes-IP.pdf; T0_Teoria_Resumen-temas-1-6.pdf",
+  "Subnetting fijo|T5_Ejercicios_Subredes-IP.pdf (Problemas 1, 198.125.50.0 y 13)",
+  "VLSM: método de 7 pasos|Ejemplo 200.21.32.0 + examen Feb06 Problema 3a; T0_Teoria_Resumen-temas-1-6.pdf",
+  "VLSM práctica|Examen Ene12 Problema 3.1 + Feb20 Problema 2.1",
+  "Tablas de rutas|Exámenes Feb06 c, Ene12 3 y Feb20 2",
+  "ARP y tramas|Exámenes Feb06 b, Ene12 2 y Feb20 3",
+  "Problema completo de subnetting (2,5 pts)|Examen EneFeb25 Problema 2 + Feb24 Problema 2 (VLSM)",
+  "dB, dBW, dBm y cable|T2_Otros_Esquema-formulas-problemas.png; ejercicios coaxial, clase2024-25 Ej. 1 y canales Ej. 11",
+  "Nyquist: bps y baudios|Ejercicios QAM, PSK 45º (fichero 2MB) y Sep19 802.11g; T2_Otros_Esquema-formulas-problemas.png",
+  "Shannon y ruido térmico|Canales Ej. 10 + Feb06 Problema 2 + Ene12 Shannon",
+  "Radioenlace en espacio libre|clase2024-25 Ej. 2 + Feb20 Problema 1 + Dic2020 Problema 1",
+  "Problema fijo de radioenlace|Examen EneFeb25 P1 + Feb24 P1",
+  "Tema 1: OSI, TCP/IP y organismos|T0_Teoria_Resumen-temas-1-6.pdf; Sep19 Cuestión 1 (LAN-WAN) + cuestionarios",
+  "Tema 2: codificación digital|Ejercicios de codificación (0100110110, Manchester diferencial); T0_Teoria_Resumen-temas-1-6.pdf",
+  "Tema 2: medios, cobre y fibra|Cuestiones EneFeb25, Feb24 y Dic2020 (satélite); T0_Teoria_Resumen-temas-1-6.pdf",
+  "Tema 3: enlace y eficiencia|Feb20 Cuestión 1 + Feb06 U + Ene12 (trama 95%)",
+  "Tema 3: ARQ, CRC y HDLC|Feb06 Cuestión 1 (rechazo selectivo) + ejercicios CRC",
+  "Tema 4: LAN, Ethernet y WiFi|Sep19 (cabecera) + Feb24 (estándares) + cuestionario",
+  "Tema 5: cabecera IPv4, NAT, ICMP, IPv6 y TCP|Cuestiones EneFeb25 (IPv6), Feb06 (cabecera) y Ene12 (TCP)",
+  "Tema 6: WAN (RDSI, xDSL, Frame Relay, ATM, PDH-SDH)|Cuestiones Feb20, Dic2020 y Ene12; T0_Teoria_Resumen-temas-1-6.pdf",
+  "Simulacro EneFeb25: problemas fijos 45 min|Examen EneFeb25 (problemas fijos)",
+  "Simulacro de teoría EneFeb25 + Feb24|Exámenes EneFeb25 y Feb24 (cuestionarios y cuestiones)",
+  "Simulacro Feb24: problemas fijos|Examen Feb24 (problemas fijos)",
+  "Simulacro Feb20 completo y corrección|Examen Feb20 completo"]},
+ electronica:{name:"Fundamentos de electrónica",short:"Electrónica",exam:"21/01 · 10:00",color:"#FF9F43",md:"electronica",blocks:[
+  "Nodos, mallas y anulación|Teoria/T1_Teoria_Conceptos-basicos-teoria-circuitos.pdf; Ejercicios/T1_Ejercicios-resueltos_Problemas.pdf",
+  "Thevenin y Norton|Teoria/T1_Teoria_Conceptos-basicos-teoria-circuitos.pdf; Ejercicios/T1_Ejercicios-resueltos_Problemas.pdf",
+  "Máxima potencia y fuentes dependientes|Teoria/T1_Teoria_Conceptos-basicos-teoria-circuitos.pdf; Ejercicios/T1_Ejercicios-resueltos_Problemas.pdf",
+  "AO inversor, no inversor, seguidor y restador|Teoria/T4_Teoria_Amplificadores-operacionales.pdf; Teoria/T4_Teoria_Circuitos-amplificadores-operacionales.pdf; Ejercicios/T4_Ejercicios-resueltos_Problemas-AO-basicos.pdf",
+  "Sumador generalizado|Teoria/T4_Teoria_Amplificadores-operacionales.pdf; Teoria/T4_Teoria_Circuitos-amplificadores-operacionales.pdf; Ejercicios/T4_Ejercicios-resueltos_Problemas-AO-basicos.pdf; Ejercicios/T4_Ejercicios-resueltos_Ejemplos-sumador-generalizado.pdf",
+  "Comparadores y LEDs|Teoria/T4_Teoria_Amplificadores-operacionales.pdf; Teoria/T4_Teoria_Circuitos-amplificadores-operacionales.pdf; Ejercicios/T4_Ejercicios-resueltos_Problemas-AO-basicos.pdf; Ejercicios/T4_Ejercicios-resueltos_Problemas-AO-1.pdf; Ejercicios/T4_Ejercicios-resueltos_Problemas-AO-2.pdf",
+  "Diodos ON/OFF y función de transferencia|Teoria/T2_Teoria_Diodo-union-PN.pdf; Ejercicios/T2_Ejercicios-resueltos_Problemas-diodos.pdf",
+  "Zener: función de transferencia|Teoria/T2_Teoria_Diodo-union-PN.pdf; Ejercicios/T2_Ejercicios_Problemas-Zener.pdf; Ejercicios/T2_Ejercicios-resueltos_Problema-Dos-Zener.pdf",
+  "Regulador Zener|Teoria/T2_Teoria_Diodo-union-PN.pdf; Ejercicios/T2_Ejercicios_Problemas-Zener.pdf; Ejercicios/T2_Ejercicios-resueltos_Problema-Dos-Zener.pdf",
+  "Fuente regulada|Teoria/T2_Teoria_Diseno-fuente-regulada.pdf; Ejercicios/T2_Ejercicios_Problemas-examenes.pdf",
+  "BJT en activa|Teoria/T3_Teoria_El-transistor.pdf; Ejercicios/T3_Ejercicios_Problemas-basicos.pdf; Ejercicios/T3_Ejercicios-resueltos_Transistores-1.pdf",
+  "BJT en saturación y recta de carga|Teoria/T3_Teoria_El-transistor.pdf; Ejercicios/T3_Ejercicios_Problemas-basicos.pdf; Ejercicios/T3_Ejercicios-resueltos_Transistores-1.pdf; Ejercicios/T3_Ejercicios-resueltos_Transistores-2.pdf",
+  "Simulacro 1|Examenes/T0_Examen_TC-I-2026.pdf + su resuelto en Examenes-resueltos/",
+  "Simulacro 2|Un examen T0 de Examenes/ distinto al del bloque 13 + su resuelto en Examenes-resueltos/"]}
+};
+var CAL={
+"2026-12-18":[["mp",1],["mate",1],["mp",2],["fisica",1]],
+"2026-12-19":[["mp",3],["mate",2],["mp",4]],
+"2026-12-20":[["electronica",1]],
+"2026-12-21":[["redes",1],["mp",5],["mate",3],["mp",6],["electronica",2]],
+"2026-12-22":[["mp",7],["mate",4],["mp",8],["fisica",2]],
+"2026-12-23":[["mp",9],["electronica",3],["mate",5],["mp",10]],
+"2026-12-24":[["redes",2],["mp",11]],
+"2026-12-25":[["mate",6],["electronica",4]],
+"2026-12-26":[["mp",12],["fisica",3],["redes",3],["mp",13]],
+"2026-12-27":[["mp",14],["mate",7],["mp",15],["fisica",4]],
+"2026-12-28":[["mp",16],["electronica",5],["mate",8],["mp",17]],
+"2026-12-29":[["redes",4],["mp",18],["mate",9],["electronica",6]],
+"2026-12-30":[["mp",19],["fisica",5],["redes",5],["mp",20]],
+"2026-12-31":[["mp",21],["mate",10]],
+"2027-01-01":"DESCANSO",
+"2027-01-02":[["mp",22],["electronica",7],["mate",11],["mp",23]],
+"2027-01-03":[["mp",24],["redes",6],["electronica",8],["mp",25]],
+"2027-01-04":[["redes",7],["electronica",9],["redes",8],["electronica",10]],
+"2027-01-05":[["redes",9],["electronica",11],["redes",10],["electronica",12]],
+"2027-01-06":"DESCANSO",
+"2027-01-07":[["mp",26],["mate",12],["mp",27],["fisica",6]],
+"2027-01-08":[["mp",28],["mate",13],["mp",29],["fisica",7]],
+"2027-01-09":[["redes",11],["mp",30],["fisica",8],"Repaso de fallos Mate/MP/Física"],
+"2027-01-10":["Repaso final de Matemáticas I"],
+"2027-01-11":"EXAMEN Matemáticas I · 10:00",
+"2027-01-12":"EXAMEN Metodología de la programación · 10:00",
+"2027-01-13":"EXAMEN Física · 10:00",
+"2027-01-14":[["redes",12],["redes",13],["redes",14],["redes",15]],
+"2027-01-15":[["redes",16],["redes",17],["redes",18],["redes",19]],
+"2027-01-16":[["redes",20],["redes",21],["redes",22],["redes",23]],
+"2027-01-17":[["redes",24],"Repaso final de Redes: fórmulas, glosario, 1 problema de cada fijo y cuestionarios reales"],
+"2027-01-18":"EXAMEN Fundamentos de redes · 10:00",
+"2027-01-19":[["electronica",13],["electronica",14],"Repaso de fallos de Electrónica"],
+"2027-01-20":["Repaso final de Electrónica"],
+"2027-01-21":"EXAMEN Fundamentos de electrónica · 10:00"};
+var TIMES=["11:00","11:55","16:30","17:25","18:20"];
+var SEED_DONE={"mp-1":1,"mate-1":1,"mp-2":1,"fisica-1":1,"mp-3":1,"mate-2":1,"mp-4":1,"electronica-1":1};
+var DONE={};Object.keys(SEED_DONE).forEach(function(id){DONE[id]=1});
+var SB_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/study_progress";
+var SB_KEY="sb_publishable_XWt3DXsOfVuwh7kZgDicJw_Un3YuGD1";
+var PROGRESS_LOADED=false;
+var EXAMD={mate:"2027-01-11",mp:"2027-01-12",fisica:"2027-01-13",redes:"2027-01-18",electronica:"2027-01-21"};
+var DIFF={electronica:4,mate:3.5,mp:3,fisica:3,redes:2};
+function parseISO(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}
+function daysBetween(a,b){return Math.round((parseISO(b)-parseISO(a))/86400000)}
+function extraBlocks(dayKey){
+ var queues={},seen={};
+ Object.keys(SUBJECTS).forEach(function(k){queues[k]=[]});
+ Object.keys(CAL).sort().forEach(function(date){
+  if(date<=dayKey)return;
+  var e=CAL[date];if(!Array.isArray(e))return;
+  e.forEach(function(it){
+   if(Array.isArray(it)){var id=it[0]+"-"+it[1];if(!seen[id]){seen[id]=1;queues[it[0]].push({key:it[0],n:it[1],date:date})}}
+  });
+ });
+ var focus=null;
+ Object.keys(EXAMD).forEach(function(k){
+  var d=daysBetween(dayKey,EXAMD[k]);
+  if(d>0&&d<=2&&(!focus||d<focus.d))focus={key:k,d:d,date:EXAMD[k]};
+ });
+ function eligible(c){return !focus||daysBetween(focus.date,EXAMD[c.key])<7}
+ function score(c){
+  var sched=daysBetween(dayKey,c.date),exam=daysBetween(dayKey,EXAMD[c.key]);
+  return 40/(1+sched)+60/Math.max(exam,2)+DIFF[c.key];
+ }
+ var picks=[];
+ while(picks.length<2){
+  var best=null,bestScore=-Infinity;
+  Object.keys(queues).forEach(function(k){
+   var c=queues[k][0];if(!c||!eligible(c))return;
+   var s=score(c)-(picks.some(function(p){return p.key===k})?3:0);
+   if(s>bestScore){bestScore=s;best=c}
+  });
+  if(!best)break;
+  picks.push(best);queues[best.key].shift();
+ }
+ return picks;
+}
+function extraReason(c,dayKey){
+ var s=SUBJECTS[c.key],d=daysBetween(dayKey,c.date);
+ var when=d===1?"en el plan para mañana":"en el plan para el "+parseISO(c.date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
+ return "Siguiente de "+s.short+" en la cola · examen "+s.exam.split(" ")[0]+" · "+when;
+}
+function slugWord(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(x){return x.length>2})[0]||"tema";return w}
+function mdName(key,n,topic){var pre=SUBJECTS[key].md;if(key==="mp")pre=(n>=15&&n<=24&&n!==19)||n===27?"cpp":"java";return pre+"_bloque-"+String(n).padStart(2,"0")+"_"+slugWord(topic)+".md"}
+var DRIVE_FOLDER={mate:"pdf-M1",electronica:"pdf-FE",mp:"pdf-MP",fisica:"pdf-Fisica",redes:"pdf-redes"};
+function drivePath(key){return "UHU-PDFs/"+DRIVE_FOLDER[key]}
+function promptFor(key,n){
+ var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
+ return "Actúa como agente conectado a mi Google Drive. Antes de empezar, busca y lee tú mismo en mi Drive, en la carpeta «UHU-PDFs» y dentro de ella en la subcarpeta «"+DRIVE_FOLDER[key]+"» (la de "+s.name+"), estos archivos exactos por su nombre literal:\n"+
+ files.map(function(f){return "- "+f}).join("\n")+"\n"+
+ "No me pidas que te los adjunte ni que te los suba: localízalos y léelos tú en Drive (ruta: "+drivePath(key)+"). Si no encuentras alguno de esos archivos exactos, dime cuál falta y para ahí: no sigas con el bloque ni te inventes su contenido.\n\n"+
+ "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con esos archivos de Drive que acabas de leer.\n\n"+
+ "Bloque "+n+" de "+s.short+": "+topic+". Es un bloque cerrado de 45 minutos. Responde siempre en español, claro y directo.\n\n"+
+ "TEORÍA POR PARTES (formato obligatorio):\n"+
+ "- Divide la teoría de este bloque en conceptos y explícame UN solo concepto por mensaje. No sigas al siguiente hasta que yo te escriba «sigue».\n"+
+ "- Cada mensaje empieza con la cabecera «**X/N — Nombre del concepto**» (X = concepto actual, N = total de conceptos del bloque).\n"+
+ "- Lenguaje simple, sin citar páginas ni apartados de los PDF.\n"+
+ "- En cada concepto incluye un mini ejemplo de contraste: el caso correcto frente a la trampa típica de examen.\n"+
+ "- Si algo necesario no viene en esos PDF de Drive, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)». No te bloquees diciendo que no está.\n"+
+ "- Cierra cada concepto con «Resumen en una frase:» y la pregunta puente «¿Lo pillas o te queda alguna duda antes de pasar a [siguiente concepto]?». En el último concepto, la pregunta puente lleva a los ejercicios del bloque.\n\n"+
+ "EJERCICIOS Y COMPROBACIÓN:\n"+
+ "- Después de la teoría, guíame por los ejercicios de este bloque ("+files.join(" · ")+") de uno en uno.\n"+
+ "- Dame pistas primero, nunca la solución completa de golpe: solo el siguiente paso, la fórmula o el error que estoy cometiendo. La solución entera solo si te la pido o si te enseño mi intento y sigo atascado.\n"+
+ "- Si te enseño mi resolución, corrígela paso a paso marcando dónde está el primer error y por qué.\n"+
+ "- Explica el porqué: qué condición hay que comprobar y qué error típico de examen hay que evitar.\n\n"+
+ "AL TERMINAR EL BLOQUE:\n"+
+ "- Cuando acabemos teoría y ejercicios, entrégame el resumen del bloque en un archivo Markdown llamado exactamente «"+mdName(key,n,topic)+"», con lo esencial: conceptos, fórmulas o sintaxis clave, trampas típicas y los ejercicios hechos con su idea de resolución.\n\n"+
+ "Empieza ahora con el primer concepto del bloque, con su cabecera «**1/N — …**».";
+}
+function masterPromptForDay(dayKey,entry){
+ var list=[],i=0;
+ entry.forEach(function(it,idx){
+  i++;
+  if(typeof it==="string"){
+   list.push(i+". Repaso: "+it+(TIMES[idx]?" ("+TIMES[idx]+")":"")+"\n   Sin PDF nuevos: guíame repasando mis resúmenes MD y los fallos apuntados.");
+   return;
+  }
+  var key=it[0],n=it[1],s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),files=parts[1].split("; ");
+  list.push(i+". "+s.name+" — Bloque "+String(n).padStart(2,"0")+": "+parts[0]+(TIMES[idx]?" ("+TIMES[idx]+", 45 min)":" (45 min)")+
+   "\n   Drive: carpeta «UHU-PDFs» > subcarpeta «"+DRIVE_FOLDER[key]+"» (ruta: "+drivePath(key)+")"+
+   "\n   Archivos exactos que tienes que buscar y leer tú en Drive, por su nombre literal:\n"+
+   files.map(function(f){return "   - "+f}).join("\n")+
+   "\n   MD al terminar este bloque: «"+mdName(key,n,parts[0])+"»");
+ });
+ return "Actúa como agente conectado a mi Google Drive y como mi tutor de estudio para los exámenes de enero de 2027 (Universidad de Huelva). Responde siempre en español, claro y directo.\n\n"+
+ "Hoy, "+fmtLong(parseISO(dayKey)).toLowerCase()+", me tocan estos bloques, en este orden exacto:\n\n"+
+ list.join("\n\n")+"\n\n"+
+ "CÓMO LO HACEMOS:\n"+
+ "- Haz los bloques de uno en uno y en ese orden. No empieces el siguiente bloque hasta que terminemos el anterior y yo te escriba «sigue».\n"+
+ "- Al llegar a cada bloque, busca y lee tú mismo en mi Drive los archivos exactos indicados para ese bloque, en «UHU-PDFs» y su subcarpeta de asignatura. No me pidas que te los adjunte ni que te los suba.\n"+
+ "- Si no encuentras alguno de esos archivos exactos, dime cuál falta y para ahí: no sigas con ese bloque ni te inventes su contenido.\n"+
+ "- Cada bloque es cerrado, de 45 minutos: solo su tema, sin mezclar bloques ni asignaturas.\n\n"+
+ "TEORÍA POR PARTES (formato obligatorio en cada bloque):\n"+
+ "- Divide la teoría del bloque en conceptos y explícame UN solo concepto por mensaje. No sigas al siguiente hasta que yo te escriba «sigue».\n"+
+ "- Cada mensaje empieza con la cabecera «**X/N — Nombre del concepto**» (X = concepto actual, N = total de conceptos del bloque).\n"+
+ "- Lenguaje simple, sin citar páginas ni apartados de los PDF.\n"+
+ "- En cada concepto incluye un mini ejemplo de contraste: el caso correcto frente a la trampa típica de examen.\n"+
+ "- Si algo necesario no viene en los PDF de Drive de ese bloque, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)». No te bloquees diciendo que no está.\n"+
+ "- Cierra cada concepto con «Resumen en una frase:» y la pregunta puente «¿Lo pillas o te queda alguna duda antes de pasar a [siguiente concepto]?». En el último concepto del bloque, la pregunta puente lleva a los ejercicios de ese bloque.\n\n"+
+ "EJERCICIOS Y COMPROBACIÓN (en cada bloque, después de su teoría):\n"+
+ "- Guíame por los ejercicios de ese bloque, de uno en uno, usando los archivos de Drive indicados para él.\n"+
+ "- Dame pistas primero, nunca la solución completa de golpe: solo el siguiente paso, la fórmula o el error que estoy cometiendo. La solución entera solo si te la pido o si te enseño mi intento y sigo atascado.\n"+
+ "- Si te enseño mi resolución, corrígela paso a paso marcando dónde está el primer error y por qué.\n"+
+ "- Explica el porqué: qué condición hay que comprobar y qué error típico de examen hay que evitar.\n\n"+
+ "AL TERMINAR CADA BLOQUE:\n"+
+ "- Entrégame el resumen de ese bloque en un archivo Markdown con el nombre exacto indicado en la lista para ese bloque, con lo esencial: conceptos, fórmulas o sintaxis clave, trampas típicas y los ejercicios hechos con su idea de resolución.\n"+
+ "- Después del MD, para y espera a que yo te escriba «sigue» antes de buscar en Drive los archivos del siguiente bloque y empezar con él. Si era el último bloque de hoy, dímelo y cerramos el día.\n\n"+
+ "Empieza ahora con el primer bloque de la lista: busca y lee en Drive sus archivos exactos y, si los tienes, arranca con su primer concepto, con la cabecera «**1/N — …**».";
+}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+var ICO={
+ doc:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+ spark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+ copy:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+ chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 9.5 6.5 6 6.5-6"/></svg>',
+ moon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>',
+ cal:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ ff:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 5 7 7-7 7"/><path d="m12.5 5 7 7-7 7"/></svg>'
+};
+function card(key,n,time,isToday,extra){
+ var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),id=key+"-"+n;
+ var files=parts[1].split("; ").map(function(f){return "<li>"+ICO.doc+"<span>"+esc(f)+"</span></li>"}).join("");
+ return '<article class="card'+(DONE[id]?" done":"")+(isToday?" today":"")+(extra?" extra":"")+'" data-card="'+id+'" style="--c:'+s.color+'">'+
+ '<div class="subjbig">'+esc(s.name)+"</div>"+
+ '<div class="meta"><span class="chip">'+esc(s.short)+'</span><span class="bloque">Bloque '+String(n).padStart(2,"0")+"</span>"+
+ (extra?'<span class="extrabadge">'+esc(extra.label)+"</span>":isToday?'<span class="hoy">Hoy</span>':"")+
+ (time?'<span class="time">'+time+" · 45 min</span>":"")+"</div>"+
+ '<h3 class="ttl">'+esc(parts[0])+"</h3>"+
+ (extra?'<p class="reason">'+esc(extra.reason)+"</p>":"")+
+ '<p class="drivepath">Drive · '+esc(drivePath(key))+"</p>"+
+ '<ul class="files">'+files+"</ul>"+
+ '<div class="actions"><button class="main" data-copy="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt y abrir Gemini</button>"+
+ '<button class="ghost" data-copy="'+id+'">'+ICO.copy+"Solo copiar</button></div>"+
+ '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Bloque hecho</label>"+
+ '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(promptFor(key,n))+"</pre></details></div></article>";
+}
+function fmtDate(d){var t=d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}
+function fmtLong(d){var t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var cur=new Date();cur.setHours(12,0,0,0);
+function dayStats(){
+ var entry=CAL[iso(cur)],total=0,done=0;
+ if(Array.isArray(entry))entry.forEach(function(it){if(Array.isArray(it)){total++;if(DONE[it[0]+"-"+it[1]])done++}});
+ return{total:total,done:done};
+}
+function updateRing(){
+ var st=dayStats(),c=131.95;
+ document.getElementById("ringtxt").textContent=st.done+"/"+st.total;
+ document.getElementById("ringval").style.strokeDashoffset=st.total?c*(1-st.done/st.total):c;
+}
+function renderWeek(){
+ var html="";
+ for(var i=-3;i<=3;i++){
+  var d=new Date(cur);d.setDate(d.getDate()+i);
+  var entry=CAL[iso(d)],dots="";
+  if(Array.isArray(entry)){
+   var seen={};
+   entry.forEach(function(it){if(Array.isArray(it)&&!seen[it[0]]){seen[it[0]]=1;dots+='<i style="background:'+SUBJECTS[it[0]].color+'"></i>'}});
+  }else if(entry==="DESCANSO")dots='<i style="background:#8492B8"></i>';
+  else if(typeof entry==="string")dots='<i style="background:#FFB020"></i>';
+  html+='<button data-day="'+iso(d)+'" class="'+(i===0?"sel ":"")+(iso(d)===iso(new Date())?"is-today":"")+'" aria-label="'+fmtLong(d)+'">'+
+   '<span class="wd">'+d.toLocaleDateString("es-ES",{weekday:"short"}).replace(".","")+'</span><span class="dn">'+d.getDate()+'</span><span class="dots">'+dots+"</span></button>";
+ }
+ var w=document.getElementById("week");w.innerHTML=html;
+ w.querySelectorAll("[data-day]").forEach(function(b){
+  b.onclick=function(){var p=b.getAttribute("data-day").split("-");cur=new Date(+p[0],+p[1]-1,+p[2],12);renderDay()};
+ });
+}
+function renderDay(){
+ var key=iso(cur),el=document.getElementById("day");
+ document.getElementById("date").value=key;
+ document.getElementById("datebtn").textContent=fmtDate(cur);
+ var isToday=key===iso(new Date());
+ var html="";
+ var entry=CAL[key];
+ if(!entry){
+  html+='<p class="daymeta">Fuera del plan (18 dic – 21 ene)</p><div class="empty">Ese día no tiene bloques. El plan va del 18 de diciembre al 21 de enero; usa las flechas o elige una fecha dentro de ese rango.</div>';
+ }else if(typeof entry==="string"){
+  if(entry==="DESCANSO"){
+   html+='<p class="daymeta">Día de descanso</p><article class="card special"><div class="icon">'+ICO.moon+'</div><h3 class="ttl">Descanso</h3><p>Nada de bloques hoy. Recarga y mañana a por ello.</p></article>';
+  }else{
+   var today=new Date();today.setHours(12,0,0,0);
+   var diff=Math.round((cur-today)/86400000);
+   var count=diff>1?"Faltan "+diff+" días":diff===1?"Es mañana":diff===0?"¡Es hoy!":"Ya pasó";
+   html+='<p class="daymeta">Día de examen</p><article class="card special exam"><div class="icon">'+ICO.cal+'</div><h3 class="ttl">'+esc(entry.replace("EXAMEN ",""))+'</h3><p>Llega con tiempo y respira: el trabajo ya está hecho.</p><span class="count">'+count+"</span></article>";
+  }
+ }else{
+  var hasMaster=entry.some(function(it){return Array.isArray(it)});
+  if(hasMaster){
+   html+='<div class="master"><button class="main" data-master="1">'+ICO.spark+(isToday?"Prompt maestro de hoy":"Prompt maestro de este día")+'</button>'+
+   '<details class="prompt"><summary>Ver el prompt maestro completo'+ICO.chev+"</summary><pre>"+esc(masterPromptForDay(key,entry))+"</pre></details></div>";
+  }
+  html+='<p class="daymeta">'+(isToday?'<span class="tag">Hoy</span>':"")+entry.length+(entry.length===1?" bloque":" bloques")+" · 45 min cada uno</p>";
+  entry.forEach(function(it,i){
+   if(typeof it==="string")html+='<article class="card'+(isToday?" today":"")+'" style="--c:#93B4FF"><div class="subjbig">Repaso</div><div class="meta"><span class="chip">Repaso</span>'+(isToday?'<span class="hoy">Hoy</span>':"")+'</div><h3 class="ttl">'+esc(it)+'</h3><p class="daymeta" style="margin:8px 0 2px">Sin prompt nuevo: repasa tus resúmenes MD y los fallos apuntados.</p></article>';
+   else html+=card(it[0],it[1],TIMES[i]||"",isToday);
+  });
+  var hasBlocks=entry.some(function(it){return Array.isArray(it)});
+  if(hasBlocks){
+   var extras=extraBlocks(key);
+   html+='<div class="extrahead"><h2>'+ICO.ff+'Si terminas pronto, avanza con esto</h2><p>Los siguientes en la cola tras los de hoy, por examen más cercano y dificultad. Solo si te sobra tiempo de verdad.</p></div>';
+   if(extras.length){
+    extras.forEach(function(c,i){html+=card(c.key,c.n,"",false,{label:"Extra "+(i+1),reason:extraReason(c,key)})});
+    if(extras.length===1)html+='<div class="empty">Solo queda ese bloque por avanzar en el plan.</div>';
+   }else{
+    html+='<div class="empty">No hay bloques extra que merezca la pena adelantar este día: repasa fallos y descansa.</div>';
+   }
+  }
+ }
+ el.innerHTML=html;bind(el);renderWeek();updateRing();
+}
+function renderAll(){
+ var total=0,done=0,html="";
+ Object.keys(SUBJECTS).forEach(function(key){
+  var s=SUBJECTS[key];total+=s.blocks.length;
+  var d=s.blocks.filter(function(_,i){return DONE[key+"-"+(i+1)]}).length;done+=d;
+  html+='<details class="subj" style="--c:'+s.color+'"><summary><span class="dot"></span><span class="sname"><b>'+s.name+'</b><span>Examen '+s.exam+'</span></span><span class="scount" data-count="'+key+'">'+d+"/"+s.blocks.length+'</span>'+ICO.chev+'</summary>'+
+   '<div class="subjbar"><i data-bar="'+key+'" style="width:'+(d/s.blocks.length*100)+'%"></i></div><div class="subjbody">';
+  s.blocks.forEach(function(_,i){html+=card(key,i+1,"",false)});
+  html+="</div></details>";
+ });
+ document.getElementById("all").innerHTML=html;
+ document.getElementById("progmeta").textContent=done+" de "+total+" bloques hechos";
+ document.getElementById("progbar").style.width=(done/total*100)+"%";
+ bind(document.getElementById("all"));
+}
+var toastT;
+function toast(msg,isErr){var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("err",!!isErr);t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},isErr?3400:1800)}
+function sbFetch(opts){
+ opts=opts||{};opts.headers={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY};
+ if(opts.body)opts.headers["Content-Type"]="application/json";
+ if(opts.method==="POST")opts.headers["Prefer"]="resolution=merge-duplicates,return=minimal";
+ var ctrl=null;
+ if(window.AbortController){ctrl=new AbortController();opts.signal=ctrl.signal;setTimeout(function(){ctrl.abort()},10000)}
+ return fetch(SB_URL+(opts.query||""),opts).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r});
+}
+function sbUpsert(rows){return sbFetch({method:"POST",body:JSON.stringify(rows)})}
+function refreshProgress(){
+ var total=0;
+ Object.keys(SUBJECTS).forEach(function(k){
+  total+=SUBJECTS[k].blocks.length;
+  var d=SUBJECTS[k].blocks.filter(function(_,i){return DONE[k+"-"+(i+1)]}).length;
+  var cnt=document.querySelector('[data-count="'+k+'"]');if(cnt)cnt.textContent=d+"/"+SUBJECTS[k].blocks.length;
+  var bar=document.querySelector('[data-bar="'+k+'"]');if(bar)bar.style.width=(d/SUBJECTS[k].blocks.length*100)+"%";
+ });
+ var done=Object.keys(DONE).length;
+ document.getElementById("progmeta").textContent=done+" de "+total+" bloques hechos";
+ document.getElementById("progbar").style.width=(done/total*100)+"%";
+}
+function syncBlockUI(id){
+ document.querySelectorAll('[data-card="'+id+'"]').forEach(function(el){el.classList.toggle("done",!!DONE[id])});
+ document.querySelectorAll('[data-done="'+id+'"]').forEach(function(o){o.checked=!!DONE[id]});
+}
+function toggleDone(id,val){
+ if(val)DONE[id]=1;else delete DONE[id];
+ syncBlockUI(id);refreshProgress();updateRing();
+ document.querySelectorAll('[data-done="'+id+'"]').forEach(function(o){o.disabled=true});
+ sbUpsert([{block_id:id,done:val,updated_at:new Date().toISOString()}])
+ .then(function(){toast("Guardado")})
+ .catch(function(){
+  if(val)delete DONE[id];else DONE[id]=1;
+  syncBlockUI(id);refreshProgress();updateRing();
+  toast("No se pudo guardar: revisa tu conexión",true);
+ })
+ .then(function(){document.querySelectorAll('[data-done="'+id+'"]').forEach(function(o){o.disabled=false})});
+}
+function loadProgress(){
+ sbFetch({query:"?select=block_id,done"})
+ .then(function(r){return r.json()})
+ .then(function(rows){
+  var valid={},present={},server={};
+  Object.keys(SUBJECTS).forEach(function(k){SUBJECTS[k].blocks.forEach(function(_,i){valid[k+"-"+(i+1)]=1})});
+  rows.forEach(function(row){
+   if(!valid[row.block_id])return;
+   present[row.block_id]=1;
+   if(row.done)server[row.block_id]=1;
+  });
+  var missing=Object.keys(SEED_DONE).filter(function(id){return !present[id]});
+  DONE=server;
+  missing.forEach(function(id){DONE[id]=1});
+  Object.keys(valid).forEach(syncBlockUI);
+  refreshProgress();updateRing();
+  if(missing.length){
+   var now=new Date().toISOString();
+   sbUpsert(missing.map(function(id){return{block_id:id,done:true,updated_at:now}}))
+   .catch(function(){toast("No se pudo guardar el progreso inicial",true)});
+  }
+ })
+ .catch(function(){toast("Sin conexión: no se cargó lo guardado",true)})
+ .then(function(){
+  PROGRESS_LOADED=true;
+  document.querySelectorAll("[data-done]").forEach(function(o){o.disabled=false});
+ });
+}
+function copyText(txt){
+ var ok=false;
+ try{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand("copy");document.body.removeChild(ta)}catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
+ return ok;
+}
+function bind(root){
+ root.querySelectorAll("[data-master]").forEach(function(b){
+  b.onclick=function(){
+   var ok=copyText(masterPromptForDay(iso(cur),CAL[iso(cur)]));
+   toast(ok?"Prompt maestro copiado":"No se pudo copiar: ábrelo en «Ver el prompt maestro completo»");
+  };
+ });
+ root.querySelectorAll("[data-copy]").forEach(function(b){
+  b.onclick=function(){
+   var p=b.getAttribute("data-copy").split("-"),n=+p.pop(),key=p.join("-");
+   var ok=copyText(promptFor(key,n));
+   if(b.getAttribute("data-open")){window.open("https://gemini.google.com/app","_blank");toast(ok?"Prompt copiado":"Abre Gemini y usa «Ver el prompt completo» para copiarlo")}
+   else toast(ok?"Prompt copiado":"No se pudo copiar: ábrelo en «Ver el prompt completo»");
+  };
+ });
+ root.querySelectorAll("[data-done]").forEach(function(c){
+  c.onchange=function(){toggleDone(c.getAttribute("data-done"),c.checked)};
+ });
+}
+document.getElementById("prev").onclick=function(){cur.setDate(cur.getDate()-1);renderDay()};
+document.getElementById("next").onclick=function(){cur.setDate(cur.getDate()+1);renderDay()};
+document.getElementById("todayBtn").onclick=function(){cur=new Date();cur.setHours(12,0,0,0);renderDay()};
+var dateInput=document.getElementById("date");
+function openPicker(){
+ try{if(dateInput.showPicker){dateInput.showPicker();return}}catch(e){}
+ dateInput.focus();dateInput.click();
+}
+document.getElementById("datebtn").onclick=openPicker;
+dateInput.onchange=function(e){var v=e.target.value;e.target.blur();if(!v)return;var p=v.split("-");cur=new Date(+p[0],+p[1]-1,+p[2],12);renderDay()};
+dateInput.addEventListener("cancel",function(){dateInput.blur()});
+renderDay();renderAll();loadProgress();
+</script>
+</body>
+</html>
