@@ -43,6 +43,14 @@ main{max-width:720px;margin:0 auto;padding:16px 16px 56px}
 .card.extra{border-color:var(--line2)}
 .extrabadge{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#052E16;background:var(--ok);border-radius:999px;padding:2px 9px}
 .reason{color:var(--mut);font-size:12.5px;margin:7px 0 0}
+.card.javapractice{border-color:rgba(255,176,32,.55);background:linear-gradient(160deg,#1B2742,#151E33 62%)}
+.card.javapractice .extrabadge{background:var(--warn);color:#2E1F00}
+.practicedesc{color:#D7E0F5;font-size:14px;line-height:1.55;margin:10px 0 0}
+.saberes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.saberes li{font-size:12px;font-weight:600;color:#FFE1A1;background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.35);border-radius:999px;padding:3px 10px}
+.lunanote{display:flex;gap:9px;align-items:flex-start;background:var(--inset);border:1px solid #1C2947;border-radius:12px;padding:11px 12px;margin-top:13px;color:var(--mut);font-size:13px;line-height:1.5}
+.lunanote svg{flex:none;color:var(--warn);margin-top:1px}
+.lunanote b{color:var(--txt)}
 .pill{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
 .pill button:active{transform:none}
 .pill .nav{width:48px;height:48px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut);transition:background .18s,color .18s}
@@ -395,6 +403,17 @@ function card(key,n,time,isToday,extra){
  '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Bloque hecho</label>"+
  '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(promptFor(key,n))+"</pre></details></div></article>";
 }
+function extraJavaCard(){
+ var id="mp-extra-java";
+ return '<article class="card javapractice'+(DONE[id]?" done":"")+'" data-card="'+id+'" style="--c:#FFB020">'+
+ '<div class="subjbig">Java práctica completa</div>'+
+ '<div class="meta"><span class="chip">MP · Java</span><span class="bloque">Entre el bloque 14 y el 15</span><span class="extrabadge">Asignatura extra</span></div>'+
+ '<h3 class="ttl">Ejercicio completo de Java, antes de empezar C++</h3>'+
+ '<p class="practicedesc">Cuando termines los bloques de Java (1–14) y antes de pasar al repaso de C++ (bloque 15), haz un ejercicio completo de Java que involucre todos los saberes. Es la parte práctica que en los bloques se queda corta por falta de tiempo: aquí sí, entero y de una vez.</p>'+
+ '<ul class="saberes"><li>Clases y objetos</li><li>equals y ==</li><li>final y mutabilidad</li><li>Copias defensivas</li><li>clone</li><li>Arrays</li><li>Herencia</li><li>Clases abstractas</li><li>Interfaces</li><li>Excepciones</li></ul>'+
+ '<div class="lunanote">'+ICO.spark+'<span><b>Sin Gemini:</b> hazlo tú y pásamelo a mí (Luna) por el chat. Te lo corrijo paso a paso y te marco dónde está el primer error y por qué, antes de que empieces C++.</span></div>'+
+ '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+'> Ejercicio hecho y corregido</label></div></article>';
+}
 function fmtDate(d){var t=d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}
 function fmtLong(d){var t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});return t.charAt(0).toUpperCase()+t.slice(1)}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -473,7 +492,7 @@ function renderAll(){
   var d=s.blocks.filter(function(_,i){return DONE[key+"-"+(i+1)]}).length;done+=d;
   html+='<details class="subj" style="--c:'+s.color+'"><summary><span class="dot"></span><span class="sname"><b>'+s.name+'</b><span>Examen '+s.exam+'</span></span><span class="scount" data-count="'+key+'">'+d+"/"+s.blocks.length+'</span>'+ICO.chev+'</summary>'+
    '<div class="subjbar"><i data-bar="'+key+'" style="width:'+(d/s.blocks.length*100)+'%"></i></div><div class="subjbody">';
-  s.blocks.forEach(function(_,i){html+=card(key,i+1,"",false)});
+  s.blocks.forEach(function(_,i){html+=card(key,i+1,"",false);if(key==="mp"&&i===13)html+=extraJavaCard()});
   html+="</div></details>";
  });
  document.getElementById("all").innerHTML=html;
@@ -500,7 +519,8 @@ function refreshProgress(){
   var cnt=document.querySelector('[data-count="'+k+'"]');if(cnt)cnt.textContent=d+"/"+SUBJECTS[k].blocks.length;
   var bar=document.querySelector('[data-bar="'+k+'"]');if(bar)bar.style.width=(d/SUBJECTS[k].blocks.length*100)+"%";
  });
- var done=Object.keys(DONE).length;
+ var done=0;
+ Object.keys(SUBJECTS).forEach(function(k){SUBJECTS[k].blocks.forEach(function(_,i){if(DONE[k+"-"+(i+1)])done++})});
  document.getElementById("progmeta").textContent=done+" de "+total+" bloques hechos";
  document.getElementById("progbar").style.width=(done/total*100)+"%";
 }
@@ -527,6 +547,7 @@ function loadProgress(){
  .then(function(rows){
   var valid={},present={},server={};
   Object.keys(SUBJECTS).forEach(function(k){SUBJECTS[k].blocks.forEach(function(_,i){valid[k+"-"+(i+1)]=1})});
+  valid["mp-extra-java"]=1;
   rows.forEach(function(row){
    if(!valid[row.block_id])return;
    present[row.block_id]=1;
