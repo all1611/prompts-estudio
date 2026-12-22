@@ -101,6 +101,16 @@ main{max-width:720px;margin:0 auto;padding:16px 16px 56px}
 .actions .main:hover{filter:brightness(1.08)}
 .actions .ghost{width:100%;min-height:44px;background:transparent;border:1px solid var(--line2);color:#C7D2F2;font-weight:600}
 .actions .ghost:hover{background:var(--elev)}
+.actions .main:disabled{opacity:.55;cursor:wait;box-shadow:none}
+.lunastatus{display:none;margin-top:10px;background:var(--inset);border:1px solid #1C2947;border-radius:12px;padding:11px 12px;color:var(--mut);font-size:13px;line-height:1.5}
+.lunastatus.show{display:block}
+.lunastatus .prep{display:flex;align-items:center;gap:9px}
+.lunastatus .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.lunastatus .err{color:#FF9B9B}
+.lunastatus a.openchat{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border-radius:14px;padding:0 16px;background:var(--ok);color:#052E16;font-size:15px;font-weight:700;text-decoration:none}
+.lunastatus a.openchat:hover{filter:brightness(1.06)}
+.lunastatus .ready{margin:0 0 9px;color:var(--txt);font-weight:600}
 .cardfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
 label.chk{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;color:var(--mut);font-weight:600}
 label.chk input{width:22px;height:22px;margin:0;accent-color:var(--ok);cursor:pointer;flex:none}
@@ -309,6 +319,7 @@ var DAY_NOTE={"2027-01-01":"Mañana libre · 2 bloques por la tarde","2027-01-06
 var SEED_DONE={"mp-1":1,"mate-1":1,"mp-2":1,"fisica-1":1,"mp-3":1,"mate-2":1,"mp-4":1,"electronica-1":1,"redes-1":1};
 var DONE={};Object.keys(SEED_DONE).forEach(function(id){DONE[id]=1});
 var SB_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/study_progress";
+var GEMINI_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/gemini_requests";
 var SB_KEY="sb_publishable_XWt3DXsOfVuwh7kZgDicJw_Un3YuGD1";
 var PROGRESS_LOADED=false;
 var EXAMD={mate:"2027-01-11",mp:"2027-01-12",fisica:"2027-01-13",redes:"2027-01-18",electronica:"2027-01-21"};
@@ -385,7 +396,9 @@ var ICO={
  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 9.5 6.5 6 6.5-6"/></svg>',
  moon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>',
  cal:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
- ff:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 5 7 7-7 7"/><path d="m12.5 5 7 7-7 7"/></svg>'
+ ff:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 5 7 7-7 7"/><path d="m12.5 5 7 7-7 7"/></svg>',
+ luna:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>',
+ ext:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H11"/></svg>'
 };
 function card(key,n,time,isToday,extra){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),id=key+"-"+n;
@@ -398,8 +411,10 @@ function card(key,n,time,isToday,extra){
  '<h3 class="ttl">'+esc(parts[0])+"</h3>"+
  (extra?'<p class="reason">'+esc(extra.reason)+"</p>":"")+
  '<ul class="files">'+files+"</ul>"+
- '<div class="actions"><button class="main" data-copy="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt y abrir Gemini</button>"+
+ '<div class="actions"><button class="main" data-start="'+id+'">'+ICO.luna+"Iniciar con Luna</button>"+
+ '<button class="ghost" data-copy="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt y abrir Gemini</button>"+
  '<button class="ghost" data-copy="'+id+'">'+ICO.copy+"Solo copiar</button></div>"+
+ '<div class="lunastatus" data-luna-status="'+id+'" aria-live="polite"></div>'+
  '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Bloque hecho</label>"+
  '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(promptFor(key,n))+"</pre></details></div></article>";
 }
@@ -505,10 +520,12 @@ function toast(msg,isErr){var t=document.getElementById("toast");t.textContent=m
 function sbFetch(opts){
  opts=opts||{};opts.headers={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY};
  if(opts.body)opts.headers["Content-Type"]="application/json";
- if(opts.method==="POST")opts.headers["Prefer"]="resolution=merge-duplicates,return=minimal";
+ if(opts.method==="POST")opts.headers["Prefer"]=opts.prefer||"resolution=merge-duplicates,return=minimal";
+ var url=(opts.url||SB_URL)+(opts.query||"");
+ delete opts.url;delete opts.query;delete opts.prefer;
  var ctrl=null;
  if(window.AbortController){ctrl=new AbortController();opts.signal=ctrl.signal;setTimeout(function(){ctrl.abort()},10000)}
- return fetch(SB_URL+(opts.query||""),opts).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r});
+ return fetch(url,opts).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r});
 }
 function sbUpsert(rows){return sbFetch({method:"POST",body:JSON.stringify(rows)})}
 function refreshProgress(){
@@ -576,6 +593,71 @@ function copyText(txt){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
  return ok;
 }
+var LUNA_REQ={};
+function renderLunaStatus(id){
+ var st=LUNA_REQ[id];
+ document.querySelectorAll('[data-start="'+id+'"]').forEach(function(b){b.disabled=!!(st&&st.status==="pending")});
+ document.querySelectorAll('[data-luna-status="'+id+'"]').forEach(function(el){
+  el.innerHTML="";el.classList.toggle("show",!!st);
+  if(!st)return;
+  if(st.status==="pending"){
+   var row=document.createElement("div");row.className="prep";
+   var dot=document.createElement("span");dot.className="dot";row.appendChild(dot);
+   var txt=document.createElement("span");
+   txt.textContent=st.slow?"Luna sigue en ello: está tardando más de lo normal, pero tu chat se está preparando. Deja esta página abierta y aparecerá aquí en cuanto esté.":"Luna está preparando tu chat… subirá los PDF del bloque a Gemini y te dejará el enlace aquí. Tarda un poco; no cierres esta página.";
+   row.appendChild(txt);el.appendChild(row);
+  }else if(st.status==="done"&&st.chat_url){
+   var ready=document.createElement("p");ready.className="ready";ready.textContent="Tu chat de Gemini está listo, con los PDF ya subidos.";
+   el.appendChild(ready);
+   var a=document.createElement("a");a.className="openchat";a.href=st.chat_url;a.target="_blank";a.rel="noopener";
+   a.innerHTML=ICO.ext+"Abrir chat de Gemini";el.appendChild(a);
+  }else if(st.status==="error"){
+   var err=document.createElement("span");err.className="err";
+   err.textContent="No se pudo preparar, prueba a copiar el prompt y subir los PDF tú, o pulsa «Iniciar con Luna» otra vez.";
+   el.appendChild(err);
+  }
+ });
+}
+function pollLuna(id){
+ var st=LUNA_REQ[id];if(!st||st.status!=="pending"||!st.reqId)return;
+ if(Date.now()-st.started>5*60*1000&&!st.slow){st.slow=true;renderLunaStatus(id)}
+ sbFetch({url:GEMINI_URL,query:"?id=eq."+encodeURIComponent(st.reqId)+"&select=status,chat_url"})
+ .then(function(r){return r.json()})
+ .then(function(rows){
+  var row=rows&&rows[0];if(!row)return;
+  if(row.status==="done"&&row.chat_url&&/^https:\/\//.test(row.chat_url)){
+   st.status="done";st.chat_url=row.chat_url;
+   if(st.timer)clearInterval(st.timer);
+   renderLunaStatus(id);
+   toast("Tu chat de Gemini está listo");
+   if(!st.opened){st.opened=true;try{window.open(st.chat_url,"_blank")}catch(e){}}
+  }else if(row.status==="error"){
+   st.status="error";if(st.timer)clearInterval(st.timer);renderLunaStatus(id);
+  }
+ })
+ .catch(function(){/* fallo puntual de red: se reintenta en el siguiente polling */});
+}
+function startWithLuna(id){
+ var prev=LUNA_REQ[id];
+ if(prev&&prev.status==="pending")return;
+ var p=id.split("-"),n=+p.pop(),key=p.join("-");
+ var st={status:"pending",started:Date.now(),reqId:null,timer:null,slow:false,opened:false,chat_url:null};
+ LUNA_REQ[id]=st;renderLunaStatus(id);
+ sbFetch({url:GEMINI_URL,method:"POST",prefer:"return=representation",
+  body:JSON.stringify({block_id:id,subject:key,block_number:n,status:"pending"})})
+ .then(function(r){return r.json()})
+ .then(function(rows){
+  var row=Array.isArray(rows)?rows[0]:rows;
+  if(!row||row.id==null)throw new Error("Sin id");
+  st.reqId=row.id;
+  pollLuna(id);
+  st.timer=setInterval(function(){pollLuna(id)},5000);
+ })
+ .catch(function(){
+  st.status="error";renderLunaStatus(id);
+  toast("No se pudo avisar a Luna: revisa tu conexión",true);
+ });
+}
 function bind(root){
  root.querySelectorAll("[data-copy]").forEach(function(b){
   b.onclick=function(){
@@ -587,6 +669,13 @@ function bind(root){
  });
  root.querySelectorAll("[data-done]").forEach(function(c){
   c.onchange=function(){toggleDone(c.getAttribute("data-done"),c.checked)};
+ });
+ root.querySelectorAll("[data-start]").forEach(function(b){
+  b.onclick=function(){startWithLuna(b.getAttribute("data-start"))};
+ });
+ root.querySelectorAll("[data-luna-status]").forEach(function(el){
+  var id=el.getAttribute("data-luna-status");
+  if(LUNA_REQ[id])renderLunaStatus(id);
  });
 }
 document.getElementById("prev").onclick=function(){cur.setDate(cur.getDate()-1);renderDay()};
