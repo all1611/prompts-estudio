@@ -364,7 +364,8 @@ function promptFor(key,n){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
  var sub=key==="mp"?topic.split(" + "):[];
  var merged=sub.length===2;
- return "Te adjunto los PDF de este bloque:\n"+
+ return "Este bloque se llama: "+s.name+" bloque "+n+" — "+topic+"\n\n"+
+ "Te adjunto los PDF de este bloque:\n"+
  files.map(function(f){return "- "+f}).join("\n")+"\n\n"+
  "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con los PDF que te adjunto.\n\n"+
  "Bloque "+n+" de "+s.short+": "+topic+". Es un bloque cerrado de 45 minutos. Responde siempre en español, claro y directo.\n\n"+
