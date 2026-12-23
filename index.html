@@ -274,22 +274,22 @@ var CAL={
 "2026-12-19":[["mp",2],["mate",2]],
 "2026-12-20":[["electronica",1]],
 "2026-12-21":[["redes",1]],
-"2026-12-22":[["mate",3],["fisica",2],["mp",3],["electronica",2]],
-"2026-12-23":[["mp",4],["electronica",2],["mate",4],["fisica",3]],
-"2026-12-24":[["redes",2],["mp",5]],
-"2026-12-25":[["mate",5],["electronica",3]],
-"2026-12-26":[["fisica",4],["redes",3],["mp",6]],
-"2026-12-27":[["mate",6],["mp",7],["fisica",5]],
-"2026-12-28":[["mp",8],["electronica",4],["mate",7],["fisica",6]],
-"2026-12-29":[["redes",4],["mate",8],["electronica",5]],
+"2026-12-22":[["mate",3],["mp",6],["electronica",2]],
+"2026-12-23":[["mp",3],["electronica",3],["mate",4],["fisica",2]],
+"2026-12-24":[["redes",2],["mp",4]],
+"2026-12-25":[["mate",5],["electronica",4]],
+"2026-12-26":[["fisica",3],["redes",3],["mp",5]],
+"2026-12-27":[["mate",6],["mp",7],["fisica",4]],
+"2026-12-28":[["mp",8],["electronica",5],["mate",7],["fisica",5]],
+"2026-12-29":[["redes",4],["mate",8],["electronica",6],["fisica",6]],
 "2026-12-30":[["mp",9],["fisica",7],["redes",5]],
 "2026-12-31":[["mp",10],["mate",9]],
 "2027-01-01":[["mate",10]],
-"2027-01-02":[["mp",11],["electronica",6],["mate",11],["fisica",8]],
-"2027-01-03":[["mp",12],["redes",6],["electronica",7],["fisica",9]],
-"2027-01-04":[["redes",7],["electronica",8],["redes",8],["electronica",9]],
-"2027-01-05":[["redes",9],["electronica",10],["redes",10],["electronica",11]],
-"2027-01-06":[["mp",13],["electronica",12],["fisica",10]],
+"2027-01-02":[["mp",11],["electronica",7],["mate",11],["fisica",8]],
+"2027-01-03":[["mp",12],["redes",6],["electronica",8],["fisica",9]],
+"2027-01-04":[["redes",7],["electronica",9],["redes",8],["electronica",10]],
+"2027-01-05":[["redes",9],["electronica",11],["redes",10],["electronica",12]],
+"2027-01-06":[["mp",13],["fisica",10]],
 "2027-01-07":[["mate",12],["mp",14],["fisica",11]],
 "2027-01-08":[["mate",13],["mp",15],["fisica",12]],
 "2027-01-09":[["redes",11],["fisica",13],"Repaso de fallos Mate/MP/Física"],
@@ -306,10 +306,10 @@ var CAL={
 "2027-01-20":["Repaso final de Electrónica"],
 "2027-01-21":"EXAMEN Fundamentos de electrónica · 10:00"};
 var TIMES=["11:00","11:55","16:30","17:25","18:20"];
-var DAY_TIMES={"2026-12-22":["12:00","12:55","16:30","19:15"],"2027-01-01":["16:30","17:25"],"2027-01-06":["16:30","17:25","18:20"],"2027-01-12":["","16:30"]};
-var DAY_NOTE={"2027-01-01":"Mañana libre · 1 bloque por la tarde","2027-01-06":"Mañana libre · 3 bloques por la tarde"};
-var DAY_EXTRAS={"2026-12-22":[["mp",4,"2026-12-23"],["mate",4,"2026-12-23"]]};
-var SEED_DONE={"mp-1":1,"mate-1":1,"fisica-1":1,"mp-2":1,"mate-2":1,"electronica-1":1,"redes-1":1};
+var DAY_TIMES={"2027-01-01":["16:30","17:25"],"2027-01-06":["16:30","17:25"],"2027-01-12":["","16:30"]};
+var DAY_NOTE={"2027-01-01":"Mañana libre · 1 bloque por la tarde","2027-01-06":"Mañana libre · 2 bloques por la tarde"};
+var DAY_EXTRAS={};
+var SEED_DONE={"mp-1":1,"mate-1":1,"fisica-1":1,"mp-2":1,"mate-2":1,"electronica-1":1,"redes-1":1,"mate-3":1,"mp-6":1,"electronica-2":1};
 var DONE={};Object.keys(SEED_DONE).forEach(function(id){DONE[id]=1});
 var SB_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/study_progress";
 var GEMINI_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/gemini_requests";
