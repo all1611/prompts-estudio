@@ -153,6 +153,62 @@ details.subj[open]>summary>svg{transform:rotate(180deg)}
 .toast.err{background:#FF5C5C;color:#2E0505}
 label.chk input:disabled{opacity:.45;cursor:wait}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.viewswitch{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow);margin-bottom:12px}
+.viewswitch button{flex:1;min-height:44px;border-radius:999px;font-weight:700;font-size:14.5px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px;transition:background .18s,color .18s}
+.viewswitch button[aria-pressed="true"]{background:linear-gradient(120deg,#4F7CFF,#6A5CFF);color:#fff}
+body.cal-mode .hwrap,body.cal-mode main{max-width:1080px}
+.calhead{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.calhead h2{flex:1;text-align:center;font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0}
+.calhead .nav{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut);background:var(--card);border:1px solid var(--line);transition:background .18s,color .18s,opacity .18s}
+.calhead .nav:hover:not(:disabled){background:var(--elev);color:var(--txt)}
+.calhead .nav:disabled{opacity:.3;cursor:default}
+.calhead .cal-today{flex:none;min-height:44px;padding:0 15px;border-radius:999px;background:var(--elev);border:1px solid var(--line2);font-weight:700;font-size:13.5px}
+.calgrid-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+.calwd,.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.calwd{margin-bottom:3px}
+.calwd span{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:3px 0}
+.calwd .full{display:none}
+.calcell{min-width:0;min-height:78px;border-radius:10px;border:1px solid transparent;background:var(--inset);padding:4px 3px 5px;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;transition:background .18s,border-color .18s}
+button.calcell:hover{background:var(--elev)}
+.calcell.blank{background:transparent}
+.calcell.out{opacity:.38}
+.calcell.past .calnum{color:var(--faint)}
+.calcell.sel{border-color:var(--line2)}
+.calcell.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.calcell.examday{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.45)}
+.calcell.today.examday{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.calnumrow{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:0 2px}
+.calnum{font-size:13px;font-weight:700;line-height:1.25}
+.calcell.today .calnum{color:var(--acc-soft)}
+.calcount{font-size:9px;font-weight:700;color:var(--faint);white-space:nowrap}
+.calcount.alldone{color:var(--ok)}
+.calchip{display:block;font-size:9px;font-weight:700;letter-spacing:-.02em;line-height:1.35;padding:1px 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ color:color-mix(in srgb,var(--c,#93B4FF) 45%,#fff);background:color-mix(in srgb,var(--c,#93B4FF) 20%,transparent)}
+.calchip .full{display:none}
+.calchip.done{opacity:.5;text-decoration:line-through;text-decoration-thickness:1px}
+.calchip.exam{background:var(--warn);color:#2E1F00}
+.calchip.repaso{--c:#93B4FF;font-weight:600;font-size:8px;letter-spacing:-.03em}
+.calchip.java{--c:#FFB020}
+.callegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 2px 0;color:var(--mut);font-size:12.5px;font-weight:600}
+.callegend span{display:inline-flex;align-items:center;gap:6px}
+.callegend i{width:9px;height:9px;border-radius:50%;flex:none}
+.callegend .examdot{background:var(--warn);border-radius:3px}
+.calhint{color:var(--faint);font-size:12.5px;margin:10px 2px 0}
+@media(min-width:700px){
+ .calgrid-wrap{padding:12px}
+ .calwd,.calgrid{gap:5px}
+ .calwd span{font-size:12px}
+ .calwd .full{display:inline}
+ .calwd .mini{display:none}
+ .calcell{min-height:112px;border-radius:12px;padding:6px 5px 7px;gap:3px}
+ .calnum{font-size:15px}
+ .calcount{font-size:10.5px}
+ .calchip{font-size:11.5px;padding:2px 6px;border-radius:6px}
+ .calchip.repaso{font-size:11.5px}
+ .calchip .full{display:inline}
+ .calchip .mini{display:none}
+ .calhead h2{font-size:23px}
+}
 @media(min-width:700px){main{padding-top:22px}.card{padding:18px 18px 16px 21px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}button:active{transform:none}}
 </style>
@@ -165,6 +221,11 @@ label.chk input:disabled{opacity:.45;cursor:wait}
 <b id="ringtxt">0/0</b></div><span>del día</span></div>
 </div></header>
 <main>
+<div class="viewswitch" role="group" aria-label="Modo de vista">
+<button type="button" id="viewDayBtn" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Día</button>
+<button type="button" id="viewCalBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
+</div>
+<div id="dayView">
 <div class="pill">
 <button class="nav" id="prev" aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg></button>
 <button type="button" class="datebtn" id="datebtn" aria-label="Elegir fecha"></button>
@@ -174,6 +235,31 @@ label.chk input:disabled{opacity:.45;cursor:wait}
 </div>
 <div class="week" id="week" aria-label="Semana"></div>
 <div id="day"></div>
+</div>
+<section id="calView" hidden aria-label="Calendario mensual de estudio">
+<div class="calhead">
+<button class="nav" id="calPrev" aria-label="Mes anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg></button>
+<h2 id="calTitle"></h2>
+<button type="button" class="cal-today" id="calToday">Hoy</button>
+<button class="nav" id="calNext" aria-label="Mes siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg></button>
+</div>
+<div class="calgrid-wrap">
+<div class="calwd" aria-hidden="true">
+<span><span class="mini">L</span><span class="full">Lunes</span></span><span><span class="mini">M</span><span class="full">Martes</span></span><span><span class="mini">X</span><span class="full">Miércoles</span></span><span><span class="mini">J</span><span class="full">Jueves</span></span><span><span class="mini">V</span><span class="full">Viernes</span></span><span><span class="mini">S</span><span class="full">Sábado</span></span><span><span class="mini">D</span><span class="full">Domingo</span></span>
+</div>
+<div class="calgrid" id="calGrid"></div>
+</div>
+<div class="callegend">
+<span><i style="background:#4F7CFF"></i>Mate</span>
+<span><i style="background:#2ED573"></i>MP</span>
+<span><i style="background:#B388FF"></i>Física</span>
+<span><i style="background:#00C2D1"></i>Redes</span>
+<span><i style="background:#FF9F43"></i>Electrónica</span>
+<span><i class="examdot"></i>Examen 10:00</span>
+<span>✓ hecho</span>
+</div>
+<p class="calhint">Toca un día para ver sus bloques con los prompts. Los números son el bloque de cada asignatura.</p>
+</section>
 <h2 class="all">Todos los bloques por asignatura</h2>
 <p class="daymeta" id="progmeta" style="margin-top:0"></p>
 <div class="progress"><i id="progbar"></i></div>
@@ -549,13 +635,13 @@ function syncBlockUI(id){
 }
 function toggleDone(id,val){
  if(val)DONE[id]=1;else delete DONE[id];
- syncBlockUI(id);refreshProgress();updateRing();
+ syncBlockUI(id);refreshProgress();updateRing();renderCal();
  document.querySelectorAll('[data-done="'+id+'"]').forEach(function(o){o.disabled=true});
  sbUpsert([{block_id:id,done:val,updated_at:new Date().toISOString()}])
  .then(function(){toast("Guardado")})
  .catch(function(){
   if(val)delete DONE[id];else DONE[id]=1;
-  syncBlockUI(id);refreshProgress();updateRing();
+  syncBlockUI(id);refreshProgress();updateRing();renderCal();
   toast("No se pudo guardar: revisa tu conexión",true);
  })
  .then(function(){document.querySelectorAll('[data-done="'+id+'"]').forEach(function(o){o.disabled=false})});
@@ -614,6 +700,7 @@ function loadProgress(){
  .then(function(){
   PROGRESS_LOADED=true;
   document.querySelectorAll("[data-done]").forEach(function(o){o.disabled=false});
+  renderCal();
  });
 }
 function copyText(txt){
@@ -718,7 +805,109 @@ function openPicker(){
 document.getElementById("datebtn").onclick=openPicker;
 dateInput.onchange=function(e){var v=e.target.value;e.target.blur();if(!v)return;var p=v.split("-");cur=new Date(+p[0],+p[1]-1,+p[2],12);renderDay()};
 dateInput.addEventListener("cancel",function(){dateInput.blur()});
-renderDay();renderAll();loadProgress();
+/* ---- Modo calendario (mes) ---- */
+var CAL_LABEL={mate:{mini:"Mat",full:"Mate"},mp:{mini:"MP",full:"MP"},fisica:{mini:"Fís",full:"Física"},redes:{mini:"Red",full:"Redes"},electronica:{mini:"Ele",full:"Electrónica"}};
+var calMonth=null; /* {y,m} m 0-11, entre 2026-12 y 2027-01 */
+function clampCalMonth(y,m){
+ var t=y*12+m,min=2026*12+11,max=2027*12;
+ t=Math.max(min,Math.min(max,t));
+ return{y:Math.floor(t/12),m:t%12};
+}
+function calChip(mini,full,cls,color,done){
+ return '<span class="calchip '+(cls||"")+(done?" done":"")+'"'+(color?' style="--c:'+color+'"':"")+'>'+
+  (done?'<span class="mini">✓</span><span class="full">✓ </span>':"")+'<span class="mini">'+esc(mini)+'</span><span class="full">'+esc(full)+"</span></span>";
+}
+function examKeyOf(text){
+ var found=null;
+ Object.keys(SUBJECTS).forEach(function(k){if(text.indexOf(SUBJECTS[k].name)>=0)found=k});
+ return found;
+}
+function repasoLabel(text){
+ var t=text.toLowerCase();
+ if(t.indexOf("mate/mp")>=0)return{mini:"Repaso",full:"Repaso fallos"};
+ if(t.indexOf("matem")>=0)return{mini:"Rep Mat",full:"Repaso Mate"};
+ if(t.indexOf(" mp")>=0||t.indexOf("de mp")>=0)return{mini:"Rep MP",full:"Repaso MP"};
+ if(t.indexOf("física")>=0||t.indexOf("fisica")>=0)return{mini:"Rep Fís",full:"Repaso Física"};
+ if(t.indexOf("redes")>=0)return{mini:"Rep Red",full:"Repaso Redes"};
+ if(t.indexOf("electr")>=0)return{mini:"Rep Ele",full:"Repaso Electrónica"};
+ return{mini:"Repaso",full:"Repaso"};
+}
+function renderCal(){
+ var grid=document.getElementById("calGrid");if(!grid)return;
+ if(!calMonth)calMonth=clampCalMonth(cur.getFullYear(),cur.getMonth());
+ var y=calMonth.y,m=calMonth.m;
+ var first=new Date(y,m,1,12);
+ var title=first.toLocaleDateString("es-ES",{month:"long",year:"numeric"});
+ document.getElementById("calTitle").textContent=title.charAt(0).toUpperCase()+title.slice(1);
+ document.getElementById("calPrev").disabled=(y===2026&&m===11);
+ document.getElementById("calNext").disabled=(y===2027&&m===0);
+ var lead=(first.getDay()+6)%7; /* lunes primero */
+ var days=new Date(y,m+1,0).getDate();
+ var todayKey=iso(new Date()),curKey=iso(cur);
+ var html="";
+ for(var b=0;b<lead;b++)html+='<div class="calcell blank" aria-hidden="true"></div>';
+ for(var d=1;d<=days;d++){
+  var date=new Date(y,m,d,12),key=iso(date),entry=CAL[key];
+  var chips="",label=fmtLong(date),total=0,done=0,isExam=false;
+  var items=!entry?[]:(Array.isArray(entry)?entry:[entry]);
+  items.forEach(function(it){
+   if(Array.isArray(it)){
+    total++;var isDone=!!DONE[it[0]+"-"+it[1]];if(isDone)done++;
+    chips+=calChip(CAL_LABEL[it[0]].mini+" "+it[1],CAL_LABEL[it[0]].full+" "+it[1],"",SUBJECTS[it[0]].color,isDone);
+    label+=", "+SUBJECTS[it[0]].short+" bloque "+it[1]+(isDone?" hecho":"");
+   }else if(it==="EXTRA_JAVA"){
+    total++;var jDone=!!DONE["mp-extra-java"];if(jDone)done++;
+    chips+=calChip("Java +","Java práctica","java","#FFB020",jDone);
+    label+=", práctica completa de Java"+(jDone?" hecha":"");
+   }else if(typeof it==="string"&&it.indexOf("EXAMEN ")===0){
+    isExam=true;var ek=examKeyOf(it);
+    chips+=calChip("EX "+(ek?CAL_LABEL[ek].mini:""),"EXAMEN "+(ek?CAL_LABEL[ek].full:""),"exam",null,false);
+    label+=", "+it;
+   }else if(typeof it==="string"){
+    var rl=repasoLabel(it);
+    chips+=calChip(rl.mini,rl.full,"repaso",null,false);
+    label+=", "+it;
+   }
+  });
+  var cls="calcell"+(entry?"":" out")+(key<todayKey?" past":"")+(key===todayKey?" today":"")+(key===curKey?" sel":"")+(isExam?" examday":"");
+  var count=total?'<span class="calcount'+(done===total?" alldone":"")+'">'+done+"/"+total+"</span>":"";
+  html+='<button type="button" class="'+cls+'" data-calday="'+key+'" aria-label="'+esc(label)+'">'+
+   '<span class="calnumrow"><span class="calnum">'+d+"</span>"+count+"</span>"+chips+"</button>";
+ }
+ var trail=(7-((lead+days)%7))%7;
+ for(var t=0;t<trail;t++)html+='<div class="calcell blank" aria-hidden="true"></div>';
+ grid.innerHTML=html;
+ grid.querySelectorAll("[data-calday]").forEach(function(btn){
+  btn.onclick=function(){
+   var p=btn.getAttribute("data-calday").split("-");
+   cur=new Date(+p[0],+p[1]-1,+p[2],12);
+   setView("day");renderDay();
+   var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  };
+ });
+}
+function setView(mode){
+ var isCal=mode==="cal";
+ document.getElementById("dayView").hidden=isCal;
+ document.getElementById("calView").hidden=!isCal;
+ document.getElementById("viewDayBtn").setAttribute("aria-pressed",String(!isCal));
+ document.getElementById("viewCalBtn").setAttribute("aria-pressed",String(isCal));
+ document.body.classList.toggle("cal-mode",isCal);
+ if(isCal){calMonth=clampCalMonth(cur.getFullYear(),cur.getMonth());renderCal()}
+}
+document.getElementById("viewDayBtn").onclick=function(){setView("day")};
+document.getElementById("viewCalBtn").onclick=function(){setView("cal")};
+document.getElementById("calPrev").onclick=function(){
+ calMonth=clampCalMonth(calMonth.y,calMonth.m-1);renderCal();
+};
+document.getElementById("calNext").onclick=function(){
+ calMonth=clampCalMonth(calMonth.y,calMonth.m+1);renderCal();
+};
+document.getElementById("calToday").onclick=function(){
+ var now=new Date();calMonth=clampCalMonth(now.getFullYear(),now.getMonth());renderCal();
+};
+renderDay();renderAll();renderCal();loadProgress();
 </script>
 </body>
 </html>
