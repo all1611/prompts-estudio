@@ -182,7 +182,7 @@ button.calcell:hover{background:var(--elev)}
 .calcell.today .calnum{color:var(--acc-soft)}
 .calcount{font-size:9px;font-weight:700;color:var(--faint);white-space:nowrap}
 .calcount.alldone{color:var(--ok)}
-.calchip{display:block;font-size:9px;font-weight:700;letter-spacing:-.02em;line-height:1.35;padding:1px 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.calchip{display:block;font-size:8.5px;font-weight:700;letter-spacing:-.03em;line-height:1.35;padding:1px 1px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  color:color-mix(in srgb,var(--c,#93B4FF) 45%,#fff);background:color-mix(in srgb,var(--c,#93B4FF) 20%,transparent)}
 .calchip .full{display:none}
 .calchip.done{opacity:.5;text-decoration:line-through;text-decoration-thickness:1px}
@@ -209,6 +209,17 @@ button.calcell:hover{background:var(--elev)}
  .calchip .mini{display:none}
  .calhead h2{font-size:23px}
 }
+.card.repaso{border-color:var(--line2)}
+.steps{margin:13px 0 0;padding:0;list-style:none;counter-reset:paso;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:paso;display:flex;gap:10px;align-items:flex-start;background:var(--inset);border:1px solid #1C2947;border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.5;color:#D7E0F5}
+.steps li::before{content:counter(paso);flex:none;width:22px;height:22px;border-radius:50%;background:var(--elev);border:1px solid var(--line2);color:var(--acc-soft);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.steps b{color:var(--txt)}
+.mdgrid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.mdcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.mdcard h3{margin:0;font-size:16.5px;font-weight:700}
+.mdcard p{color:var(--mut);font-size:13px;margin:5px 0 0;line-height:1.5}
+.mdcard .actions a.main{min-height:48px;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(120deg,#4F7CFF,#6A5CFF);color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+.mdcard .actions a.main:hover{filter:brightness(1.08)}
 @media(min-width:700px){main{padding-top:22px}.card{padding:18px 18px 16px 21px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}button:active{transform:none}}
 </style>
@@ -256,10 +267,13 @@ button.calcell:hover{background:var(--elev)}
 <span><i style="background:#00C2D1"></i>Redes</span>
 <span><i style="background:#FF9F43"></i>Electrónica</span>
 <span><i class="examdot"></i>Examen 10:00</span>
-<span>✓ hecho</span>
+<span>tachado = hecho</span>
 </div>
-<p class="calhint">Toca un día para ver sus bloques con los prompts. Los números son el bloque de cada asignatura.</p>
+<p class="calhint">Toca un día para ver sus bloques con los prompts. B2 = bloque 2 de la asignatura (en Física no es el problema P2: ese tipo va en el título del bloque, p. ej. el bloque 2 es P1 · Cargas puntuales).</p>
 </section>
+<h2 class="all">MD de repaso por asignatura</h2>
+<p class="daymeta" style="margin-top:0">Un solo archivo por asignatura con todo el temario del plan: descárgalo y súbelo a Gemini el día de repaso junto al examen que estés haciendo. Funciona como profesor: ejercicios uno a uno, pistas primero, corrige tu intento y registra tus fallos.</p>
+<div class="mdgrid" id="mdgrid"></div>
 <h2 class="all">Todos los bloques por asignatura</h2>
 <p class="daymeta" id="progmeta" style="margin-top:0"></p>
 <div class="progress"><i id="progbar"></i></div>
@@ -361,41 +375,41 @@ var CAL={
 "2026-12-20":[["electronica",1]],
 "2026-12-21":[["redes",1]],
 "2026-12-22":[["mate",3],["mp",6],["electronica",2]],
-"2026-12-23":[["mp",3],["electronica",3],["mate",4],["fisica",2]],
+"2026-12-23":[["mp",7],["electronica",3],["mate",4]],
 "2026-12-24":[["redes",2],["mp",3],["fisica",2]],
-"2026-12-25":[["mate",4],["mp",4],["mate",5]],
-"2026-12-26":[["electronica",4],["fisica",3],["redes",3]],
+"2026-12-25":[["mate",5],["mp",4],["redes",3]],
+"2026-12-26":[["electronica",4],["fisica",3],["redes",4]],
 "2026-12-27":[["mp",5],"EXTRA_JAVA",["mate",6]],
 "2026-12-28":[["fisica",4],["mp",8],["electronica",5],["mate",7]],
-"2026-12-29":[["fisica",5],["redes",4],["mate",8],["electronica",6]],
+"2026-12-29":[["fisica",5],["redes",5],["mate",8],["electronica",6]],
 "2026-12-30":[["fisica",6],["mp",9],["fisica",7]],
-"2026-12-31":[["redes",5],["mp",10],["mate",9]],
+"2026-12-31":[["redes",6],["mp",10],["mate",9]],
 "2027-01-01":[["mate",10],["mp",11],["electronica",7]],
-"2027-01-02":[["mate",11],["fisica",8],["mp",12],["redes",6]],
-"2027-01-03":[["electronica",8],["fisica",9],["redes",7],["electronica",9]],
-"2027-01-04":[["redes",8],["electronica",10],["redes",9],["electronica",11]],
-"2027-01-05":[["redes",10],["electronica",12],["mp",13],["fisica",10]],
-"2027-01-06":[["mate",12],["mp",14],["fisica",11]],
-"2027-01-07":[["mate",13],["mp",15],["fisica",12]],
-"2027-01-08":[["redes",11],["fisica",13],["fisica",14]],
-"2027-01-09":[["fisica",15],["redes",12],"Repaso de fallos Mate/MP/Física"],
-"2027-01-10":[["redes",13],["redes",14],"Repaso final de Matemáticas I"],
-"2027-01-11":["EXAMEN Matemáticas I · 10:00","Repaso de MP por la tarde (16:30): fallos de los simulacros y trampas de Java y C++ de cara al examen de mañana"],
-"2027-01-12":["EXAMEN Metodología de la programación · 10:00","Repaso de Física por la tarde (16:30): P1 y P2 en blanco, el ejercicio dado de memoria y P4, de cara al examen de mañana"],
-"2027-01-13":["EXAMEN Física · 10:00",["redes",15]],
-"2027-01-14":[["redes",16],["redes",17],["redes",18],["redes",19]],
-"2027-01-15":[["redes",20],["redes",21],["redes",22],["redes",23]],
-"2027-01-16":[["redes",24],["electronica",13],["electronica",14]],
-"2027-01-17":["Repaso final de Redes: fórmulas, glosario, 1 problema de cada fijo y cuestionarios reales"],
-"2027-01-18":["EXAMEN Fundamentos de redes · 10:00","Repaso de Electrónica por la tarde (16:30): rehacer en blanco los ejercicios fallados de los simulacros 1 y 2"],
-"2027-01-19":["Repaso de fallos de Electrónica"],
-"2027-01-20":["Repaso final de Electrónica + vista rápida a 2 BJT, TTL y FET"],
+"2027-01-02":[["mate",11],["fisica",8],["mp",12],["redes",7]],
+"2027-01-03":[["electronica",8],["fisica",9],["redes",8],["electronica",9]],
+"2027-01-04":[["redes",9],["electronica",10],["redes",10],["electronica",11]],
+"2027-01-05":[["redes",11],["electronica",12],["mp",13],["fisica",10]],
+"2027-01-06":[["mate",12],["mp",14],["fisica",11],["redes",12]],
+"2027-01-07":[["mate",13],["mp",15],["fisica",12],["redes",13]],
+"2027-01-08":[["fisica",13],["fisica",14],["redes",14]],
+"2027-01-09":[["fisica",15],["redes",15],["REPASO","fallos-0901"]],
+"2027-01-10":[["REPASO","mate-1"],["REPASO","mate-2"],["REPASO","mate-3"],["REPASO","mate-4"]],
+"2027-01-11":["EXAMEN Matemáticas I · 10:00",["REPASO","mp-tarde"]],
+"2027-01-12":["EXAMEN Metodología de la programación · 10:00",["REPASO","fisica-tarde"]],
+"2027-01-13":["EXAMEN Física · 10:00",["redes",16]],
+"2027-01-14":[["redes",17],["redes",18],["redes",19],["redes",20]],
+"2027-01-15":[["redes",21],["redes",22],["redes",23],["redes",24]],
+"2027-01-16":[["electronica",13],["electronica",14],["REPASO","redes-1"]],
+"2027-01-17":[["REPASO","redes-2"],["REPASO","redes-3"],["REPASO","redes-4"]],
+"2027-01-18":["EXAMEN Fundamentos de redes · 10:00",["REPASO","electronica-tarde"]],
+"2027-01-19":[["REPASO","electronica-fallos-1"],["REPASO","electronica-fallos-2"],["REPASO","electronica-fallos-3"]],
+"2027-01-20":[["REPASO","electronica-final-1"],["REPASO","electronica-final-2"],["REPASO","electronica-final-3"]],
 "2027-01-21":"EXAMEN Fundamentos de electrónica · 10:00"};
 var TIMES=["11:00","11:55","16:30","17:25","18:20"];
-var DAY_TIMES={"2027-01-01":["16:30","17:25","18:20"],"2027-01-06":["16:30","17:25","18:20"],"2027-01-13":["","16:30"]};
-var DAY_NOTE={"2027-01-01":"Mañana libre · 3 bloques por la tarde","2027-01-06":"Mañana libre · 3 bloques por la tarde"};
+var DAY_TIMES={"2027-01-01":["16:30","17:25","18:20"],"2027-01-06":["16:30","17:25","18:20","19:15"],"2027-01-11":["","16:30"],"2027-01-12":["","16:30"],"2027-01-13":["","16:30"],"2027-01-18":["","16:30"]};
+var DAY_NOTE={"2027-01-01":"Mañana libre · 3 bloques por la tarde","2027-01-06":"Mañana libre · 4 bloques por la tarde","2027-01-10":"Día entero de Matemáticas I: solo ejercicios de examen"};
 var DAY_EXTRAS={};
-var SEED_DONE={"mp-1":1,"mate-1":1,"fisica-1":1,"mp-2":1,"mate-2":1,"electronica-1":1,"redes-1":1,"mate-3":1,"mp-6":1,"electronica-2":1,"electronica-3":1,"mp-7":1};
+var SEED_DONE={"mp-1":1,"mate-1":1,"fisica-1":1,"mp-2":1,"mate-2":1,"electronica-1":1,"redes-1":1,"mate-3":1,"mp-6":1,"electronica-2":1,"electronica-3":1,"mp-7":1,"mate-4":1};
 var DONE={};Object.keys(SEED_DONE).forEach(function(id){DONE[id]=1});
 var SB_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/study_progress";
 var GEMINI_URL="https://ohsgmiogtyjiddkfoanf.supabase.co/rest/v1/gemini_requests";
@@ -413,7 +427,7 @@ function extraBlocks(dayKey){
   if(date<=dayKey)return;
   var e=CAL[date];if(!Array.isArray(e))return;
   e.forEach(function(it){
-   if(Array.isArray(it)){var id=it[0]+"-"+it[1];if(!seen[id]){seen[id]=1;queues[it[0]].push({key:it[0],n:it[1],date:date})}}
+   if(isBlock(it)){var id=it[0]+"-"+it[1];if(!seen[id]&&!DONE[id]){seen[id]=1;queues[it[0]].push({key:it[0],n:it[1],date:date})}}
   });
  });
  var focus=null;
@@ -444,18 +458,26 @@ function extraReason(c,dayKey){
  var when=d===1?"en el plan para mañana":"en el plan para el "+parseISO(c.date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
  return "Siguiente de "+s.short+" en la cola · examen "+s.exam.split(" ")[0]+" · "+when;
 }
-function slugWord(t){var w=t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(x){return x.length>2})[0]||"tema";return w}
-function mdName(key,n,topic){var pre=SUBJECTS[key].md;if(key==="mp")pre=n<=7||n===13?"java":n===10||n>=14?"mp":"cpp";return pre+"_bloque-"+String(n).padStart(2,"0")+"_"+slugWord(topic)+".md"}
 function promptFor(key,n){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
  var sub=key==="mp"?topic.split(" + "):[];
  var merged=sub.length===2;
+ if(/simulacro|en blanco|memorizar|repaso p1|repaso general/i.test(topic)){
+  return "Este bloque se llama: "+s.name+" bloque "+n+" — "+topic+"\n\n"+
+  "Te adjunto los PDF de este bloque:\n"+files.map(function(f){return "- "+f}).join("\n")+"\n\n"+
+  "Eres mi profesor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva). Este bloque NO es de teoría: es práctica de examen. Responde siempre en español, claro y directo.\n\n"+
+  "CÓMO SE HACE ESTE BLOQUE (45 minutos, en este orden):\n"+
+  "1. Primero lo hago yo solo, en papel, cronometrado y sin mirar soluciones ni apuntes. No me expliques teoría antes ni me des pistas durante: si te pregunto algo en mitad, dime que lo intente hasta que se acabe el tiempo.\n"+
+  "2. Cuando termine (o se acabe el tiempo), te enseño mi resolución completa. Corrígela paso a paso: marca dónde está el primer error, por qué es error y qué condición había que comprobar. No me des la solución entera de golpe: primero dime dónde falla y deja que lo rearregle yo; la solución completa solo si te la pido o sigo atascado tras intentarlo.\n"+
+  "3. Al final dame la lista de mis fallos de este bloque (una línea por fallo) y dime qué ejercicio exacto debo rehacer en blanco en el día de repaso. Sin archivo de resumen: ya tengo un MD de repaso por asignatura.\n\n"+
+  "Empieza diciéndome qué ejercicio exacto hago, cuánto tiempo tengo para él y que ponga el cronómetro. Nada de teoría antes.";
+ }
  return "Este bloque se llama: "+s.name+" bloque "+n+" — "+topic+"\n\n"+
  "Te adjunto los PDF de este bloque:\n"+
  files.map(function(f){return "- "+f}).join("\n")+"\n\n"+
  "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con los PDF que te adjunto.\n\n"+
  "Bloque "+n+" de "+s.short+": "+topic+". Es un bloque cerrado de 45 minutos. Responde siempre en español, claro y directo.\n\n"+
- (merged?"Este bloque une dos partes y se hace de una vez, en este orden:\n1. "+sub[0]+"\n2. "+sub[1]+"\nHaz primero toda la teoría y los ejercicios de la parte 1 y después los de la parte 2, sin mezclarlos. El resumen Markdown final es único y cubre las dos partes.\n\n":"")+
+ (merged?"Este bloque une dos partes y se hace de una vez, en este orden:\n1. "+sub[0]+"\n2. "+sub[1]+"\nHaz primero toda la teoría y los ejercicios de la parte 1 y después los de la parte 2, sin mezclarlos.\n\n":"")+
  "TEORÍA POR PARTES (formato obligatorio):\n"+
  "- Divide la teoría de este bloque en conceptos y explícame UN solo concepto por mensaje. No sigas al siguiente hasta que yo te escriba «sigue»."+(merged?" Agrupa los conceptos por parte: primero todos los de la parte 1 y luego todos los de la parte 2; la numeración X/N es la de todo el bloque.":"")+"\n"+
  "- Cada mensaje empieza con la cabecera «**X/N — Nombre del concepto**» (X = concepto actual, N = total de conceptos del bloque).\n"+
@@ -469,8 +491,147 @@ function promptFor(key,n){
  "- Si te enseño mi resolución, corrígela paso a paso marcando dónde está el primer error y por qué.\n"+
  "- Explica el porqué: qué condición hay que comprobar y qué error típico de examen hay que evitar.\n\n"+
  "AL TERMINAR EL BLOQUE:\n"+
- "- Cuando acabemos teoría y ejercicios, entrégame el resumen del bloque en un único archivo Markdown llamado exactamente «"+mdName(key,n,topic)+"», con lo esencial"+(merged?" de las dos partes":"")+": conceptos, fórmulas o sintaxis clave, trampas típicas y los ejercicios hechos con su idea de resolución.\n\n"+
+ "- Cuando acabemos teoría y ejercicios, dame la lista de mis fallos de este bloque (una línea por fallo: qué hice mal y qué condición hay que comprobar) y dime qué tipo de ejercicio debo repetir en el repaso. Sin archivo de resumen: ya tengo un MD de repaso por asignatura.\n\n"+
  "Empieza ahora con el primer concepto del bloque, con su cabecera «**1/N — …**».";
+}
+var MD_FILES={mate:"repaso-matematicas.md",mp:"repaso-mp.md",fisica:"repaso-fisica.md",redes:"repaso-redes.md",electronica:"repaso-electronica.md"};
+var REPASO={
+"fallos-0901":{subj:null,title:"Repaso de fallos: Mate, MP y Física",steps:[
+ "<b>5 min · Elige los fallos:</b> mira las listas de fallos de los simulacros de Mate (bloques 12-13), MP (14-15) y Física (13-15). Elige el ejercicio peor de cada asignatura. Solo tres, uno por asignatura.",
+ "<b>12 min · Mate:</b> rehace ese ejercicio en papel, cronometrado y sin mirar la corrección. Si te atascas, marca el punto exacto y sigue con el siguiente paso que sí sepas.",
+ "<b>12 min · MP:</b> reescribe ese ejercicio de código entero en papel, sin mirar. Al terminar, repásalo línea a línea como si compilaras: tipos, const, super, delete[], equals.",
+ "<b>11 min · Física:</b> rehace ese problema en blanco, dibujando antes de calcular. Comprueba unidades, signos y orden de magnitud al final.",
+ "<b>5 min · Cierre:</b> sube tus tres intentos a Gemini con el MD de cada asignatura y pide corrección paso a paso, pistas primero. Apunta en una hoja los fallos que se repitan: son los que hay que vigilar en el examen."]},
+"mate-1":{subj:"mate",title:"Mate repaso 1: complejos, límites y derivabilidad",steps:[
+ "<b>Antes de empezar:</b> descarga el MD de Matemáticas I de esta página y tenlo listo para subir a Gemini. Hoy no hay teoría nueva: solo ejercicios de examen en papel.",
+ "<b>20 min · Complejos:</b> un ejercicio completo de examen (operación en polar + raíces o logaritmo) de los modelos que no hayas usado en los simulacros, cronometrado y sin mirar. Dibuja las raíces: si no forman polígono regular, hay error.",
+ "<b>20 min · Límites y derivabilidad:</b> un ejercicio de continuidad/derivabilidad en punto de unión con Bolzano, o un límite con indeterminación, cronometrado. Escribe las hipótesis de Bolzano y comprueba la indeterminación antes de L'Hôpital.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Mate y tus dos intentos. Pide corrección paso a paso marcando el primer error, sin solución completa de golpe. Apunta cada fallo en tu hoja de fallos de Mate."]},
+"mate-2":{subj:"mate",title:"Mate repaso 2: Taylor, implícita e integrales",steps:[
+ "<b>15 min · Taylor:</b> un ejercicio de Taylor con resto de Lagrange y cota de error, cronometrado y sin mirar.",
+ "<b>15 min · Implícita u optimización:</b> una recta tangente implícita o un problema de optimización con ligadura, cronometrado. Comprueba que el punto cumple la ecuación y responde a lo que piden, no solo a x.",
+ "<b>15 min · Integrales:</b> una integral indefinida (por partes o racional) y, si te da tiempo, una definida o derivada de integral con TFC. Sin mirar soluciones.",
+ "<b>Corrección al terminar la sesión:</b> sube a Gemini el MD de Mate y tus intentos; corrección paso a paso, pistas primero. Anota los fallos nuevos en tu hoja."]},
+"mate-3":{subj:"mate",title:"Mate repaso 3: áreas, volúmenes y series",steps:[
+ "<b>20 min · Áreas y volúmenes:</b> un ejercicio de área entre curvas (dibuja y parte en los cortes, valor absoluto) y uno de volumen de revolución (π y cuadrado, no los olvides), cronometrados.",
+ "<b>20 min · Series:</b> una serie numérica con el criterio justificado por escrito y una alternada o de potencias con los extremos estudiados uno a uno.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Mate y tus intentos. Que te marque el primer error de cada ejercicio y la condición que había que comprobar. Apunta los fallos."]},
+"mate-4":{subj:"mate",title:"Mate repaso 4: examen mezclado y cierre",steps:[
+ "<b>30 min · Mini-examen:</b> elige 3 ejercicios de examen de tipos distintos que aún no hayas hecho (prioriza los tipos de tu hoja de fallos) y hazlos seguidos, cronometrados, sin mirar y escribiendo la explicación de cada paso: un resultado sin explicación no puntúa.",
+ "<b>10 min · Corrección con Gemini:</b> sube el MD de Mate y tus tres intentos. Corrección paso a paso y lista final de fallos repetidos.",
+ "<b>5 min · Cierre del día:</b> lee tu hoja de fallos entera y escribe en una línea por tipo qué condición vas a comprobar mañana en el examen. Deja preparado lo que llevas al examen y para: mañana a las 10:00 es Matemáticas I."]},
+"mp-tarde":{subj:"mp",title:"MP repaso de tarde: código de examen Java y C++",steps:[
+ "<b>Antes de empezar:</b> descarga el MD de MP de esta página. Esta tarde no hay teoría: escribir código en papel, como mañana.",
+ "<b>18 min · Java:</b> un ejercicio completo de examen Java que no hayas hecho (clase con equals/clone/copias defensivas o jerarquía con abstracta e interfaz), escrito entero en papel y cronometrado. Java es lo que peor llevas: empieza por ahí.",
+ "<b>18 min · C++:</b> un ejercicio de examen C++ (regla de tres con char*, operadores o polimorfismo con baja tipo Empresa), entero en papel y cronometrado.",
+ "<b>9 min · Corrección:</b> sube a Gemini el MD de MP y tus dos códigos. Que los corrija como un compilador y como un profesor: primer error, si no compila o si compila pero hace otra cosa, y la trampa típica. Apunta los fallos y para: mañana examen a las 10:00."]},
+"fisica-tarde":{subj:"fisica",title:"Física repaso de tarde: P1, P2, P4 y ejercicio dado",steps:[
+ "<b>Antes de empezar:</b> descarga el MD de Física de esta página. Tarde de problemas en blanco, nada de releer teoría.",
+ "<b>15 min · Ejercicio dado:</b> rehácelo entero de memoria, sin mirar el resuelto. Es punto casi seguro mañana: tiene que salir solo.",
+ "<b>15 min · P1 o P2:</b> el tipo que peor te saliera en el simulacro del bloque 13, un problema nuevo en blanco y cronometrado, dibujando antes de calcular.",
+ "<b>10 min · P4:</b> un Thévenin/Norton o diodo corto, con la comprobación V_Th = R_Th·I_N o la hipótesis del diodo escrita.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Física y tus intentos; corrección paso a paso con unidades y signos. Apunta los fallos y para: mañana examen a las 10:00."]},
+"redes-1":{subj:"redes",title:"Redes repaso 1: problema fijo de subnetting",steps:[
+ "<b>Antes de empezar:</b> descarga el MD de Redes de esta página. Hoy los dos problemas fijos se hacen cronometrados, como en el examen.",
+ "<b>30 min · Subnetting completo:</b> un problema tipo EneFeb25/Feb24 que no hayas hecho en los simulacros: VLSM con tabla completa (red, máscara /n y decimal, primera y última útil, broadcast), tablas de rutas y ARP/tramas salto a salto. Sin mirar.",
+ "<b>10 min · Autocomprobación:</b> hosts útiles con el −2, subredes alineadas y sin solapar, ruta por prefijo más largo, MAC del gateway y no la del destino final.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Redes y tu tabla; que revise cada subred y marque el primer error. Apunta los fallos."]},
+"redes-2":{subj:"redes",title:"Redes repaso 2: problema fijo de radioenlace",steps:[
+ "<b>30 min · Radioenlace completo:</b> un problema tipo EneFeb25 P1/Feb24 P1 sin hacer: atenuación en espacio libre, potencia recibida, ruido térmico, SNR y Shannon o Nyquist según pida, cronometrado y sin mirar.",
+ "<b>10 min · Autocomprobación de unidades:</b> dBW vs dBm (30 dB), SNR pasada a lineal antes de Shannon, bps vs baudios, distancia y frecuencia en las unidades de la fórmula.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Redes y tu resolución; corrección paso a paso revisando unidades. Apunta los fallos."]},
+"redes-3":{subj:"redes",title:"Redes repaso 3: cuestionario de examen",steps:[
+ "<b>30 min · Cuestionario real:</b> el cuestionario y las cuestiones de un examen que no hayas usado en el bloque 22, respondidos por escrito y cronometrados, sin mirar el resumen de temas 1-6.",
+ "<b>15 min · Corrección:</b> sube a Gemini el MD de Redes y tus respuestas. Que te diga en cuáles falta la palabra clave y te las deje en respuesta corta de examen. Apunta los temas que falles: son los de la sesión siguiente."]},
+"redes-4":{subj:"redes",title:"Redes repaso 4: cierre por tus fallos",steps:[
+ "<b>25 min · Repetir lo fallado:</b> rehace en blanco el ejercicio o las cuestiones que peor te salieran en las sesiones 1-3 de hoy. Si todo salió bien, un problema fijo nuevo del tipo que menos hayas practicado.",
+ "<b>15 min · Fórmulas y glosario de memoria:</b> escribe sin mirar las fórmulas de los dos problemas fijos y las definiciones de los temas que fallaste. Comprueba contra el MD de Redes.",
+ "<b>5 min · Cierre:</b> lee tu hoja de fallos y escribe qué vas a comprobar mañana en cada problema fijo. Para: mañana examen a las 10:00."]},
+"electronica-tarde":{subj:"electronica",title:"Electrónica repaso de tarde: fallos de los simulacros",steps:[
+ "<b>Antes de empezar:</b> descarga el MD de Electrónica de esta página. Esta tarde se rehacen los ejercicios fallados de los simulacros 1 y 2 (bloques 13-14), no teoría.",
+ "<b>20 min · Peor ejercicio del simulacro 1:</b> rehácelo en blanco, dibujando el circuito y escribiendo el método antes de sustituir números.",
+ "<b>20 min · Peor ejercicio del simulacro 2:</b> igual, en blanco y cronometrado. Comprueba hipótesis: diodo ON/OFF, BJT activa/saturación, AO saturado o no.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Electrónica y tus intentos; corrección paso a paso marcando el primer error. Apunta los fallos: son el plan de mañana."]},
+"electronica-fallos-1":{subj:"electronica",title:"Electrónica fallos 1: circuitos y Thevenin",steps:[
+ "<b>20 min · Nodos/mallas con dependiente:</b> un ejercicio de examen sin hacer, en blanco y cronometrado. Escribe la variable de control en función de las incógnitas antes de resolver.",
+ "<b>20 min · Thevenin/Norton o máxima potencia:</b> otro ejercicio completo, con la comprobación V_Th = R_Th·I_N escrita al final.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Electrónica y tus intentos; primer error y condición a comprobar. Apunta los fallos."]},
+"electronica-fallos-2":{subj:"electronica",title:"Electrónica fallos 2: AO, diodos y Zener",steps:[
+ "<b>20 min · AO:</b> un sumador generalizado o comparador con LED de examen, planteado por nodos sin memorizar, comprobando saturación al final.",
+ "<b>20 min · Diodo/Zener:</b> una función de transferencia o un regulador Zener, con hipótesis comprobada y, si es transferencia, gráfica por tramos con puntos de cambio.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Electrónica y tus intentos; corrección paso a paso. Apunta los fallos."]},
+"electronica-fallos-3":{subj:"electronica",title:"Electrónica fallos 3: BJT y fuente regulada",steps:[
+ "<b>20 min · BJT:</b> un ejercicio de activa con punto Q o de saturación con recta de carga, comprobando V_CE o comparando I_B con I_C,sat/β según toque.",
+ "<b>20 min · Fuente regulada o el tipo que más falles:</b> si la fuente ya te sale, repite en blanco el tipo con más fallos en tu hoja.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Electrónica y tus intentos; lista de fallos repetidos. Mañana es el repaso final."]},
+"electronica-final-1":{subj:"electronica",title:"Electrónica final 1: examen cronometrado",steps:[
+ "<b>40 min · Medio examen:</b> dos problemas de un examen T0 que no hayas usado en los simulacros, seguidos, cronometrados y sin mirar, dibujando cada circuito.",
+ "<b>5 min · Corrección:</b> sube a Gemini el MD de Electrónica y tus resoluciones; primer error de cada problema y fallos a la hoja."]},
+"electronica-final-2":{subj:"electronica",title:"Electrónica final 2: rehacer lo fallado",steps:[
+ "<b>35 min · Rehacer en blanco:</b> los ejercicios que peor te salieran hoy y en los simulacros, otra vez sin mirar la corrección. Si salen, un problema nuevo del mismo tipo.",
+ "<b>10 min · Corrección y cierre de fallos:</b> Gemini con el MD de Electrónica; lista final de fallos repetidos y qué condición comprobarás mañana en cada tipo."]},
+"electronica-final-3":{subj:"electronica",title:"Electrónica final 3: vista rápida 2 BJT, TTL y FET",steps:[
+ "<b>30 min · Vista rápida, sin profundizar:</b> con Gemini y el MD de Electrónica, mira solo cómo se reconocen y se plantean los circuitos con 2 BJT, TTL y FET que quedaron fuera del plan. Objetivo: si cae algo, saber plantearlo y rascar puntos, no dominarlo.",
+ "<b>10 min · Hoja de comprobaciones:</b> escribe de memoria el método de cada tipo del plan (nodos/mallas, Thevenin, AO, diodo/Zener, BJT) y la comprobación final de cada uno. Contrasta con el MD.",
+ "<b>5 min · Cierre:</b> deja preparado lo del examen y para. Mañana a las 10:00, Fundamentos de electrónica."]}
+};
+function isBlock(it){return Array.isArray(it)&&typeof it[1]==="number"}
+function isRepaso(it){return Array.isArray(it)&&it[0]==="REPASO"}
+function repasoPrompt(id){
+ var r=REPASO[id],s=r.subj?SUBJECTS[r.subj]:null;
+ return "Sesión de repaso: "+r.title+"\n\n"+
+ (s?"Te adjunto el MD de repaso de "+s.name+" («"+MD_FILES[r.subj]+"») con todo el temario de mi plan y las reglas de trabajo. ":"")+
+ "Eres mi profesor de repaso para el examen"+(s?" de "+s.name+" ("+s.exam+", Universidad de Huelva)":"")+". Responde siempre en español, claro y directo.\n\n"+
+ "Esta sesión de 45 minutos se hace exactamente así, en este orden:\n"+
+ r.steps.map(function(st,i){return (i+1)+". "+st.replace(/<[^>]+>/g,"")}).join("\n")+"\n\n"+
+ "REGLAS FIJAS:\n"+
+ "- Yo hago cada ejercicio primero, en papel, cronometrado y sin mirar. No me des teoría antes ni la solución completa de golpe.\n"+
+ "- Cuando te enseñe mi intento, corrígelo paso a paso: marca dónde está el primer error, por qué es error y qué condición había que comprobar. Pistas primero; la solución entera solo si te la pido o sigo atascado tras intentarlo.\n"+
+ "- Al final de cada ejercicio, una línea «Fallo: …» si lo hubo, y lleva el registro de mis fallos de la sesión. Al cerrar, dame la lista completa y qué debo rehacer en blanco.\n"+
+ "- Nada fuera del temario del MD.\n\n"+
+ "Empieza diciéndome el primer paso de la sesión y que ponga el cronómetro.";
+}
+function mdPrompt(key){
+ var s=SUBJECTS[key];
+ return "Te adjunto el MD de repaso de "+s.name+" («"+MD_FILES[key]+"») con todo el temario de mi plan y las reglas de trabajo que vienen dentro.\n\n"+
+ "Eres mi profesor de repaso para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva). Trabajaremos con ejercicios y exámenes reales que te iré subiendo, uno a uno. Responde siempre en español, claro y directo.\n\n"+
+ "REGLAS FIJAS:\n"+
+ "- Yo hago cada ejercicio primero, en papel, cronometrado y sin mirar. No me des teoría antes ni la solución completa de golpe: pistas primero, el siguiente paso o el error que estoy cometiendo.\n"+
+ "- Cuando te enseñe mi intento, corrígelo paso a paso: marca dónde está el primer error, por qué es error y qué condición había que comprobar. La solución entera solo si te la pido o sigo atascado tras intentarlo.\n"+
+ "- Al final de cada ejercicio, una línea «Fallo: …» si lo hubo. Lleva el registro de mis fallos y, cuando te lo pida, dame la lista completa y un ejercicio nuevo del tipo que más fallo.\n"+
+ "- Nada fuera del temario del MD.\n\n"+
+ "Empieza preguntándome qué ejercicio o examen voy a hacer ahora y cuánto tiempo me doy para él.";
+}
+function repasoCard(id,time,isToday){
+ var r=REPASO[id],s=r.subj?SUBJECTS[r.subj]:null,doneId="repaso-"+id;
+ var color=s?s.color:"#93B4FF";
+ var steps=r.steps.map(function(st){return "<li><span>"+st+"</span></li>"}).join("");
+ var mdLine=s?'<ul class="files"><li>'+ICO.doc+'<span>Sube a Gemini: '+MD_FILES[r.subj]+' (descárgalo en «MD de repaso por asignatura», más abajo) + tu intento en papel</span></li></ul>':"";
+ return '<article class="card repaso'+(DONE[doneId]?" done":"")+(isToday?" today":"")+'" data-card="'+doneId+'" style="--c:'+color+'">'+
+ '<div class="subjbig">'+esc(s?s.name:"Repaso de fallos")+"</div>"+
+ '<div class="meta"><span class="chip">Repaso</span><span class="bloque">Ejercicios de examen, en este orden</span>'+
+ (isToday?'<span class="hoy">Hoy</span>':"")+(time?'<span class="time">'+time+" · 45 min</span>":"")+"</div>"+
+ '<h3 class="ttl">'+esc(r.title)+"</h3>"+
+ '<ol class="steps">'+steps+"</ol>"+mdLine+
+ '<div class="actions"><button class="ghost" data-copy-repaso="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt de repaso y abrir Gemini</button>"+
+ '<button class="ghost" data-copy-repaso="'+id+'">'+ICO.copy+"Solo copiar el prompt</button></div>"+
+ '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+doneId+'"'+(DONE[doneId]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Sesión hecha</label>"+
+ '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(repasoPrompt(id))+"</pre></details></div></article>";
+}
+function renderMD(){
+ var html="";
+ Object.keys(SUBJECTS).forEach(function(key){
+  var s=SUBJECTS[key];
+  html+='<article class="mdcard" style="--c:'+s.color+'"><div class="meta"><span class="chip">'+esc(s.short)+'</span><span class="bloque">Examen '+esc(s.exam)+'</span></div>'+
+  "<h3>"+esc(s.name)+"</h3>"+
+  "<p>Temario completo del plan en un solo archivo: índice por bloques, procedimientos y fórmulas clave, errores típicos de examen y checklist de tipos de ejercicio. Súbelo a Gemini el día de repaso junto al examen que estés haciendo.</p>"+
+  '<ul class="files"><li>'+ICO.doc+"<span>"+MD_FILES[key]+"</span></li></ul>"+
+  '<div class="actions"><a class="main" href="assets/'+MD_FILES[key]+'" download>'+ICO.doc+"Descargar el MD de "+esc(s.short)+"</a>"+
+  '<button class="ghost" data-copy-md="'+key+'" data-open="1">'+ICO.spark+"Copiar prompt de profesor y abrir Gemini</button>"+
+  '<button class="ghost" data-copy-md="'+key+'">'+ICO.copy+"Solo copiar el prompt</button></div>"+
+  '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(mdPrompt(key))+"</pre></details></article>";
+ });
+ var el=document.getElementById("mdgrid");el.innerHTML=html;bind(el);
 }
 function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var ICO={
@@ -502,11 +663,11 @@ function card(key,n,time,isToday,extra){
  '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Bloque hecho</label>"+
  '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(promptFor(key,n))+"</pre></details></div></article>";
 }
-function extraJavaCard(){
+function extraJavaCard(time){
  var id="mp-extra-java";
  return '<article class="card javapractice'+(DONE[id]?" done":"")+'" data-card="'+id+'" style="--c:#FFB020">'+
  '<div class="subjbig">Java práctica completa</div>'+
- '<div class="meta"><span class="chip">MP · Java</span><span class="bloque">Entre el bloque 7 y el 8</span><span class="extrabadge">Asignatura extra</span></div>'+
+ '<div class="meta"><span class="chip">MP · Java</span><span class="bloque">Entre el bloque 7 y el 8</span><span class="extrabadge">Asignatura extra</span>'+(time?'<span class="time">'+time+' · 45 min</span>':"")+"</div>"+
  '<h3 class="ttl">Ejercicio completo de Java, antes de empezar C++</h3>'+
  '<p class="practicedesc">Cuando termines los bloques de Java (1–7) y antes de pasar al repaso de C++ (bloque 8), haz un ejercicio completo de Java que involucre todos los saberes. Es la parte práctica que en los bloques se queda corta por falta de tiempo: aquí sí, entero y de una vez.</p>'+
  '<ul class="saberes"><li>Clases y objetos</li><li>equals y ==</li><li>final y mutabilidad</li><li>Copias defensivas</li><li>clone</li><li>Arrays</li><li>Herencia</li><li>Clases abstractas</li><li>Interfaces</li><li>Excepciones</li></ul>'+
@@ -519,7 +680,7 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 var cur=new Date();cur.setHours(12,0,0,0);
 function dayStats(){
  var entry=CAL[iso(cur)],total=0,done=0;
- if(Array.isArray(entry))entry.forEach(function(it){if(Array.isArray(it)){total++;if(DONE[it[0]+"-"+it[1]])done++}else if(it==="EXTRA_JAVA"){total++;if(DONE["mp-extra-java"])done++}});
+ if(Array.isArray(entry))entry.forEach(function(it){if(isBlock(it)){total++;if(DONE[it[0]+"-"+it[1]])done++}else if(isRepaso(it)){total++;if(DONE["repaso-"+it[1]])done++}else if(it==="EXTRA_JAVA"){total++;if(DONE["mp-extra-java"])done++}});
  return{total:total,done:done};
 }
 function updateRing(){
@@ -534,7 +695,7 @@ function renderWeek(){
   var entry=CAL[iso(d)],dots="";
   if(Array.isArray(entry)){
    var seen={};
-   entry.forEach(function(it){if(Array.isArray(it)&&!seen[it[0]]){seen[it[0]]=1;dots+='<i style="background:'+SUBJECTS[it[0]].color+'"></i>'}else if(typeof it==="string"&&it.indexOf("EXAMEN ")===0)dots+='<i style="background:#FFB020"></i>'});
+   entry.forEach(function(it){if(isBlock(it)&&!seen[it[0]]){seen[it[0]]=1;dots+='<i style="background:'+SUBJECTS[it[0]].color+'"></i>'}else if(isRepaso(it)){var rk=REPASO[it[1]].subj;if(rk&&!seen[rk]){seen[rk]=1;dots+='<i style="background:'+SUBJECTS[rk].color+'"></i>'}}else if(typeof it==="string"&&it.indexOf("EXAMEN ")===0)dots+='<i style="background:#FFB020"></i>'});
   }else if(entry==="DESCANSO")dots='<i style="background:#8492B8"></i>';
   else if(typeof entry==="string")dots='<i style="background:#FFB020"></i>';
   html+='<button data-day="'+iso(d)+'" class="'+(i===0?"sel ":"")+(iso(d)===iso(new Date())?"is-today":"")+'" aria-label="'+fmtLong(d)+'">'+
@@ -566,15 +727,22 @@ function renderDay(){
  }else{
   var hasExam=entry.some(function(it){return typeof it==="string"&&it.indexOf("EXAMEN ")===0});
   var studyCount=entry.length-(hasExam?1:0);
-  html+='<p class="daymeta">'+(isToday?'<span class="tag">Hoy</span>':"")+(hasExam?"Examen por la mañana · "+studyCount+(studyCount===1?" sesión de estudio por la tarde":" sesiones de estudio por la tarde"):entry.length+(entry.length===1?" bloque":" bloques")+" · 45 min cada uno")+(DAY_NOTE[key]?" · "+DAY_NOTE[key]:"")+"</p>";
+  var repCount=entry.filter(function(it){return isRepaso(it)}).length;
+  var blkCount=entry.length-repCount-(hasExam?1:0);
+  var dayDesc=hasExam?"Examen por la mañana · "+studyCount+(studyCount===1?" sesión de estudio por la tarde":" sesiones de estudio por la tarde")
+   :repCount&&blkCount?blkCount+(blkCount===1?" bloque":" bloques")+" + "+repCount+(repCount===1?" sesión de repaso":" sesiones de repaso")+" · 45 min cada uno"
+   :repCount?repCount+(repCount===1?" sesión de repaso":" sesiones de repaso")+" · 45 min cada una"
+   :blkCount+(blkCount===1?" bloque":" bloques")+" · 45 min cada uno";
+  html+='<p class="daymeta">'+(isToday?'<span class="tag">Hoy</span>':"")+dayDesc+(DAY_NOTE[key]?" · "+DAY_NOTE[key]:"")+"</p>";
   var dayTimes=DAY_TIMES[key]||TIMES;
   entry.forEach(function(it,i){
-   if(it==="EXTRA_JAVA")html+=extraJavaCard();
+   if(it==="EXTRA_JAVA")html+=extraJavaCard(dayTimes[i]||"");
+   else if(isRepaso(it))html+=repasoCard(it[1],dayTimes[i]||"",isToday);
    else if(typeof it==="string"&&it.indexOf("EXAMEN ")===0)html+='<article class="card special exam"><div class="icon">'+ICO.cal+'</div><h3 class="ttl">'+esc(it.replace("EXAMEN ",""))+'</h3><p>Examen por la mañana; por la tarde, estudio de la asignatura del examen siguiente.</p></article>';
    else if(typeof it==="string")html+='<article class="card'+(isToday?" today":"")+'" style="--c:#93B4FF"><div class="subjbig">Repaso</div><div class="meta"><span class="chip">Repaso</span>'+(isToday?'<span class="hoy">Hoy</span>':"")+'</div><h3 class="ttl">'+esc(it)+'</h3><p class="daymeta" style="margin:8px 0 2px">Sin prompt nuevo: repasa tus resúmenes MD y los fallos apuntados.</p></article>';
    else html+=card(it[0],it[1],dayTimes[i]||"",isToday);
   });
-  var hasBlocks=entry.some(function(it){return Array.isArray(it)});
+  var hasBlocks=entry.some(function(it){return isBlock(it)});
   if(hasBlocks){
    var extras=extraBlocks(key);
    html+='<div class="extrahead"><h2>'+ICO.ff+'Si terminas pronto, avanza con esto</h2><p>Los siguientes en la cola tras los de hoy, por examen más cercano y dificultad. Solo si te sobra tiempo de verdad.</p></div>';
@@ -653,6 +821,7 @@ function loadProgress(){
   var valid={},present={},server={};
   Object.keys(SUBJECTS).forEach(function(k){SUBJECTS[k].blocks.forEach(function(_,i){valid[k+"-"+(i+1)]=1})});
   valid["mp-extra-java"]=1;
+  Object.keys(REPASO).forEach(function(id){valid["repaso-"+id]=1});
   valid["mp-merged-v2"]=1;
   valid["fisica-v2"]=1;
   rows.forEach(function(row){
@@ -709,10 +878,15 @@ function copyText(txt){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
  return ok;
 }
-var LUNA_REQ={};
+var LUNA_REQ={"fisica-2":{status:"done",chat_url:"https://gemini.google.com/app/f5b72c4e2cce0585",started:0,reqId:null,timer:null,slow:false,opened:true}};
 function renderLunaStatus(id){
  var st=LUNA_REQ[id];
- document.querySelectorAll('[data-start="'+id+'"]').forEach(function(b){b.disabled=!!(st&&st.status==="pending")});
+ var hasChat=!!(st&&st.status==="done"&&st.chat_url);
+ document.querySelectorAll('[data-start="'+id+'"]').forEach(function(b){
+  b.disabled=!!(st&&st.status==="pending");
+  b.innerHTML=hasChat?ICO.ext+"Abrir chat de Gemini":ICO.luna+"Iniciar con Luna";
+  b.title=hasChat?"Este bloque ya tiene su chat de Gemini creado: ábrelo sin crear otro":"";
+ });
  document.querySelectorAll('[data-luna-status="'+id+'"]').forEach(function(el){
   el.innerHTML="";el.classList.toggle("show",!!st);
   if(!st)return;
@@ -723,10 +897,8 @@ function renderLunaStatus(id){
    txt.textContent=st.slow?"Luna sigue en ello: está tardando más de lo normal, pero tu chat se está preparando. Deja esta página abierta y aparecerá aquí en cuanto esté.":"Luna está preparando tu chat… subirá los PDF del bloque a Gemini y te dejará el enlace aquí. Tarda un poco; no cierres esta página.";
    row.appendChild(txt);el.appendChild(row);
   }else if(st.status==="done"&&st.chat_url){
-   var ready=document.createElement("p");ready.className="ready";ready.textContent="Tu chat de Gemini está listo, con los PDF ya subidos.";
+   var ready=document.createElement("p");ready.className="ready";ready.textContent="Ya tienes el chat de Gemini de este bloque creado, con los PDF subidos. Ábrelo con el botón de arriba: no hace falta crear otro.";
    el.appendChild(ready);
-   var a=document.createElement("a");a.className="openchat";a.href=st.chat_url;a.target="_blank";a.rel="noopener";
-   a.innerHTML=ICO.ext+"Abrir chat de Gemini";el.appendChild(a);
   }else if(st.status==="error"){
    var err=document.createElement("span");err.className="err";
    err.textContent="No se pudo preparar, prueba a copiar el prompt y subir los PDF tú, o pulsa «Iniciar con Luna» otra vez.";
@@ -756,6 +928,7 @@ function pollLuna(id){
 function startWithLuna(id){
  var prev=LUNA_REQ[id];
  if(prev&&prev.status==="pending")return;
+ if(prev&&prev.status==="done"&&prev.chat_url){window.open(prev.chat_url,"_blank");return}
  var p=id.split("-"),n=+p.pop(),key=p.join("-");
  var st={status:"pending",started:Date.now(),reqId:null,timer:null,slow:false,opened:false,chat_url:null};
  LUNA_REQ[id]=st;renderLunaStatus(id);
@@ -774,6 +947,28 @@ function startWithLuna(id){
   toast("No se pudo avisar a Luna: revisa tu conexión",true);
  });
 }
+function loadGeminiChats(){
+ sbFetch({url:GEMINI_URL,query:"?select=id,block_id,status,chat_url&status=eq.done"})
+ .then(function(r){return r.json()})
+ .then(function(rows){
+  if(!Array.isArray(rows))return;
+  var best={};
+  rows.forEach(function(row){
+   if(!row||row.status!=="done"||!row.chat_url||!/^https:\/\//.test(row.chat_url))return;
+   var parts=String(row.block_id||"").split("-"),n=+parts.pop(),key=parts.join("-");
+   if(!SUBJECTS[key]||!(n>=1&&n<=SUBJECTS[key].blocks.length))return;
+   var id=key+"-"+n,rid=row.id==null?0:row.id;
+   if(!best[id]||rid>best[id].rid)best[id]={rid:rid,chat_url:row.chat_url};
+  });
+  Object.keys(best).forEach(function(id){
+   var cur=LUNA_REQ[id];
+   if(cur&&cur.status==="pending")return; /* peticion en curso en esta sesion */
+   LUNA_REQ[id]={status:"done",chat_url:best[id].chat_url,started:0,reqId:null,timer:null,slow:false,opened:true};
+   renderLunaStatus(id);
+  });
+ })
+ .catch(function(){/* sin conexion: queda la semilla de chats conocidos */});
+}
 function bind(root){
  root.querySelectorAll("[data-copy]").forEach(function(b){
   b.onclick=function(){
@@ -781,6 +976,20 @@ function bind(root){
    var ok=copyText(promptFor(key,n));
    if(b.getAttribute("data-open")){window.open("https://gemini.google.com/app","_blank");toast(ok?"Prompt copiado":"Abre Gemini y usa «Ver el prompt completo» para copiarlo")}
    else toast(ok?"Prompt copiado":"No se pudo copiar: ábrelo en «Ver el prompt completo»");
+  };
+ });
+ root.querySelectorAll("[data-copy-repaso]").forEach(function(b){
+  b.onclick=function(){
+   var ok=copyText(repasoPrompt(b.getAttribute("data-copy-repaso")));
+   if(b.getAttribute("data-open")){window.open("https://gemini.google.com/app","_blank");toast(ok?"Prompt de repaso copiado":"Abre Gemini y usa «Ver el prompt completo» para copiarlo")}
+   else toast(ok?"Prompt de repaso copiado":"No se pudo copiar: ábrelo en «Ver el prompt completo»");
+  };
+ });
+ root.querySelectorAll("[data-copy-md]").forEach(function(b){
+  b.onclick=function(){
+   var ok=copyText(mdPrompt(b.getAttribute("data-copy-md")));
+   if(b.getAttribute("data-open")){window.open("https://gemini.google.com/app","_blank");toast(ok?"Prompt de profesor copiado":"Abre Gemini y usa «Ver el prompt completo» para copiarlo")}
+   else toast(ok?"Prompt de profesor copiado":"No se pudo copiar: ábrelo en «Ver el prompt completo»");
   };
  });
  root.querySelectorAll("[data-done]").forEach(function(c){
@@ -815,7 +1024,7 @@ function clampCalMonth(y,m){
 }
 function calChip(mini,full,cls,color,done){
  return '<span class="calchip '+(cls||"")+(done?" done":"")+'"'+(color?' style="--c:'+color+'"':"")+'>'+
-  (done?'<span class="mini">✓</span><span class="full">✓ </span>':"")+'<span class="mini">'+esc(mini)+'</span><span class="full">'+esc(full)+"</span></span>";
+  (done?'<span class="full">✓ </span>':"")+'<span class="mini">'+esc(mini)+'</span><span class="full">'+esc(full)+"</span></span>";
 }
 function examKeyOf(text){
  var found=null;
@@ -851,9 +1060,14 @@ function renderCal(){
   var chips="",label=fmtLong(date),total=0,done=0,isExam=false;
   var items=!entry?[]:(Array.isArray(entry)?entry:[entry]);
   items.forEach(function(it){
-   if(Array.isArray(it)){
+   if(isRepaso(it)){
+    total++;var rDone=!!DONE["repaso-"+it[1]];if(rDone)done++;
+    var rSubj=REPASO[it[1]].subj;
+    chips+=calChip(rSubj?"Rep "+CAL_LABEL[rSubj].mini:"Repaso",rSubj?"Repaso "+CAL_LABEL[rSubj].full:"Repaso fallos","repaso",rSubj?SUBJECTS[rSubj].color:null,rDone);
+    label+=", "+REPASO[it[1]].title+(rDone?" hecha":"");
+   }else if(isBlock(it)){
     total++;var isDone=!!DONE[it[0]+"-"+it[1]];if(isDone)done++;
-    chips+=calChip(CAL_LABEL[it[0]].mini+" "+it[1],CAL_LABEL[it[0]].full+" "+it[1],"",SUBJECTS[it[0]].color,isDone);
+    chips+=calChip(CAL_LABEL[it[0]].mini+" B"+it[1],CAL_LABEL[it[0]].full+" bloque "+it[1],"",SUBJECTS[it[0]].color,isDone);
     label+=", "+SUBJECTS[it[0]].short+" bloque "+it[1]+(isDone?" hecho":"");
    }else if(it==="EXTRA_JAVA"){
     total++;var jDone=!!DONE["mp-extra-java"];if(jDone)done++;
@@ -907,7 +1121,7 @@ document.getElementById("calNext").onclick=function(){
 document.getElementById("calToday").onclick=function(){
  var now=new Date();calMonth=clampCalMonth(now.getFullYear(),now.getMonth());renderCal();
 };
-renderDay();renderAll();renderCal();loadProgress();
+renderDay();renderMD();renderAll();renderCal();loadProgress();loadGeminiChats();
 </script>
 </body>
 </html>
