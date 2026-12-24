@@ -263,7 +263,7 @@ button.calcell:hover{background:var(--elev)}
 <div class="callegend">
 <span><i style="background:#4F7CFF"></i>Mate</span>
 <span><i style="background:#2ED573"></i>MP</span>
-<span><i style="background:#B388FF"></i>Física</span>
+<span><i style="background:#FF6B9D"></i>Física</span>
 <span><i style="background:#00C2D1"></i>Redes</span>
 <span><i style="background:#FF9F43"></i>Electrónica</span>
 <span><i class="examdot"></i>Examen 10:00</span>
@@ -312,7 +312,7 @@ var SUBJECTS={
   "Excepciones Java: HiloEjecucion + trazas de excepciones|Ejercicios Java (HiloEjecucion); Examen Ene24 (excepciones)",
   "Simulacro C++: Libro + simulacro Java|Examen Ene26 (Libro, simulacro C++); Exámenes Feb18 + Ene26 (simulacro Java)",
   "Simulacro Java: Libro + simulacro mixto: excepciones|Examen Ene24 (Libro, simulacro Java); Exámenes Feb21 + Ene24 (excepciones, simulacro mixto)"]},
- fisica:{name:"Física",short:"Física",exam:"13/01 · 10:00",color:"#B388FF",md:"fisica",blocks:[
+ fisica:{name:"Física",short:"Física",exam:"13/01 · 10:00",color:"#FF6B9D",md:"fisica",blocks:[
   "Ohm, potencia y divisores|T4_Teoria_CC-2.pptx (4.2 y 4.3); T4_Teoria_CC-3.pptx (4.4.2 y 4.4.3); T4_Boletin Problemas 2 y 4",
   "P1 · Cargas puntuales: campo y fuerza|T1_Teoria_Carga-electrica-campo-electrico-2.pptx; T1_Teoria_Carga-electrica-campo-electrico-3.pptx; T1_Boletin_Interaccion-electrostatica.pdf [05] triángulo y [07] cuadrado",
   "P1 · Potencial, trabajo y energía|T2_Teoria_Ley-Gauss-potencial-electrico-2.pptx; T1_Boletin_Interaccion-electrostatica.pdf [21] cuadrado completo; INF_EX_2425_CONV_1.pdf (P1, en blanco)",
@@ -458,8 +458,41 @@ function extraReason(c,dayKey){
  var when=d===1?"en el plan para mañana":"en el plan para el "+parseISO(c.date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
  return "Siguiente de "+s.short+" en la cola · examen "+s.exam.split(" ")[0]+" · "+when;
 }
+var SPACE_SUBJECTS={fisica:"Física por bloques",electronica:"Electrónica por bloques"};
 function promptFor(key,n){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
+ if(SPACE_SUBJECTS[key]){
+  var grafica=key==="fisica"
+   ?"PARTE GRÁFICA (obligatoria y muy detallada):\n"+
+    "- Describe con precisión cada dibujo que haga falta para entender el bloque y cada ejercicio: las cargas (signo, valor y posición exacta en el esquema, con ejes y distancias), los vectores de campo y de fuerza (punto de aplicación, dirección, sentido y qué carga los crea, con su etiqueta), las líneas de campo si aportan, las placas o superficies equipotenciales, los conductores con su corriente y el campo magnético (dirección y sentido, con la regla de la mano derecha indicada), y la trayectoria de la partícula si la hay.\n"+
+    "- Para cada dibujo di qué elementos van, dónde va cada uno respecto a los demás, qué flechas y etiquetas lleva y qué se quiere ver en él. Luna lo dibujará limpio y bonito en el espacio a partir de tu descripción, así que tiene que poder dibujarlo sin adivinar nada.\n"+
+    "- No inventes valores, posiciones ni conexiones: usa solo los datos de los PDF y de los ejercicios del bloque. Si un dato no viene, dilo y deja el dibujo en genérico (por ejemplo q1, q2, d) en vez de inventarte un número.\n"
+   :"PARTE GRÁFICA (obligatoria y muy detallada):\n"+
+    "- Describe con precisión cada circuito que haga falta para entender el bloque y cada ejercicio: el circuito completo, componente a componente, con su valor, sus conexiones nodo a nodo, la referencia de masa, las fuentes con su polaridad, el sentido de las corrientes y la polaridad de las tensiones que se calculan, y dónde se mide la salida. En diodos, Zener y BJT indica además el estado que se supone (ON/OFF, activa/saturación) y qué se comprueba en el dibujo. Si hay función de transferencia o recta de carga, describe la gráfica: ejes, tramos, pendientes y puntos de cambio con sus valores.\n"+
+    "- Para cada dibujo di qué elementos van, cómo se conectan entre sí, qué flechas y etiquetas lleva y qué se quiere ver en él. Luna lo dibujará limpio y bonito en el espacio a partir de tu descripción, así que tiene que poder dibujarlo sin adivinar nada.\n"+
+    "- No inventes valores ni conexiones: usa solo los datos de los PDF y de los ejercicios del bloque. Si un dato no viene, dilo y deja el circuito en genérico (por ejemplo R1, R2, Vcc) en vez de inventarte un número.\n";
+  return "Este bloque se llama: "+s.name+" bloque "+n+" — "+topic+"\n\n"+
+  "Te adjunto los PDF de este bloque:\n"+files.map(function(f){return "- "+f}).join("\n")+"\n\n"+
+  "Eres mi tutor para el examen de "+s.name+" ("+s.exam+", Universidad de Huelva) y vas a trabajar con los PDF que te adjunto. Responde siempre en español, claro y directo.\n\n"+
+  "Bloque "+n+" de "+s.short+": "+topic+". Es un bloque cerrado de 45 minutos.\n\n"+
+  "FORMATO OBLIGATORIO — TODO DE UNA VEZ, SIN DIVIDIR EN PARTES:\n"+
+  "- Entrega el bloque ENTERO en una sola respuesta completa y limpia. No lo dividas en partes, no esperes a que te escriba «sigue» y no me preguntes si quiero continuar: Luna va a leer tu respuesta entera y con ella creará el bloque desarrollado en el espacio «"+SPACE_SUBJECTS[key]+"», así que no puede faltar nada ni quedar nada a medias.\n"+
+  "- Ordena la respuesta con encabezados claros, en este orden: 1) conceptos, 2) parte gráfica, 3) ejercicio resuelto paso a paso, 4) ejercicio de práctica, 5) errores típicos de examen, 6) resumen final.\n\n"+
+  "CONCEPTOS:\n"+
+  "- Desarrolla cada concepto del bloque sin saltar pasos: qué es, de dónde sale, cuándo se aplica y qué condición hay que comprobar antes de usarlo.\n"+
+  "- Define cada símbolo antes de usarlo por primera vez (qué representa y en qué unidades va), y mantén la misma notación en todo el bloque.\n"+
+  "- En cada concepto incluye un ejemplo de contraste: el caso correcto frente a la trampa típica de examen, explicando por qué la trampa está mal.\n"+
+  "- Lenguaje simple, sin citar páginas ni apartados de los PDF. Si algo necesario no viene en los PDF que te adjunto, complétalo con conocimiento general y márcalo con «(esto no viene en los PDF, pero entra)».\n\n"+
+  grafica+"\n"+
+  "EJERCICIO RESUELTO PASO A PASO:\n"+
+  "- Resuelve paso a paso un ejercicio representativo del bloque de los PDF ("+files.join(" · ")+"), dibujando primero (descrito según la parte gráfica) y calculando después: planteamiento, fórmula que se usa y por qué, sustitución con unidades, resultado y comprobación final (unidades, signos, orden de magnitud e hipótesis si las hay). Sin saltar pasos algebraicos.\n\n"+
+  "EJERCICIO DE PRÁCTICA:\n"+
+  "- Propón un ejercicio de práctica del mismo tipo, con su enunciado completo y los datos exactos, y deja su solución completa al final de la respuesta, separada y marcada como «Solución del ejercicio de práctica», para que Luna la ponga oculta en el espacio y yo lo intente antes de mirarla.\n\n"+
+  "ERRORES TÍPICOS Y RESUMEN FINAL:\n"+
+  "- Lista los errores típicos de examen de este bloque: qué se hace mal, por qué está mal y qué condición hay que comprobar para evitarlo.\n"+
+  "- Cierra con un resumen final del bloque: las ideas y fórmulas que tengo que saber sí o sí, una por línea. Sin archivo de resumen aparte: ya tengo un MD de repaso por asignatura.\n\n"+
+  "Empieza directamente con el primer concepto del bloque y entrega la respuesta completa de una vez.";
+ }
  var sub=key==="mp"?topic.split(" + "):[];
  var merged=sub.length===2;
  if(/simulacro|en blanco|memorizar|repaso p1|repaso general/i.test(topic)){
@@ -656,9 +689,10 @@ function card(key,n,time,isToday,extra){
  '<h3 class="ttl">'+esc(parts[0])+"</h3>"+
  (extra?'<p class="reason">'+esc(extra.reason)+"</p>":"")+
  '<ul class="files">'+files+"</ul>"+
- '<div class="actions"><button class="main" data-start="'+id+'">'+ICO.luna+"Iniciar con Luna</button>"+
+ '<div class="actions"><button class="main" data-start="'+id+'" title="'+(SPACE_SUBJECTS[key]?"Luna manda el prompt a Gemini con los PDF (Helium, nivel de razonamiento alto), lee la respuesta entera y crea el bloque en el espacio «"+SPACE_SUBJECTS[key]+"»":"Luna crea el chat de Gemini con los PDF, siempre con Helium en nivel de razonamiento alto")+'">'+ICO.luna+(SPACE_SUBJECTS[key]?"Crear en espacio":"Iniciar con Luna")+"</button>"+
  '<button class="ghost" data-copy="'+id+'" data-open="1">'+ICO.spark+"Copiar prompt y abrir Gemini</button>"+
  '<button class="ghost" data-copy="'+id+'">'+ICO.copy+"Solo copiar</button></div>"+
+ (SPACE_SUBJECTS[key]?'<div class="lunanote">'+ICO.spark+'<span><b>Flujo nuevo:</b> Luna manda este prompt a Gemini con los PDF (Helium, razonamiento alto), lee la respuesta completa de una vez y crea el bloque desarrollado, con los dibujos limpios, en el espacio «'+SPACE_SUBJECTS[key]+'».</span></div>':"")+
  '<div class="lunastatus" data-luna-status="'+id+'" aria-live="polite"></div>'+
  '<div class="cardfoot"><label class="chk"><input type="checkbox" data-done="'+id+'"'+(DONE[id]?" checked":"")+(PROGRESS_LOADED?"":" disabled")+"> Bloque hecho</label>"+
  '<details class="prompt"><summary>Ver el prompt completo'+ICO.chev+"</summary><pre>"+esc(promptFor(key,n))+"</pre></details></div></article>";
@@ -878,14 +912,16 @@ function copyText(txt){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
  return ok;
 }
-var LUNA_REQ={"fisica-2":{status:"done",chat_url:"https://gemini.google.com/app/f5b72c4e2cce0585",started:0,reqId:null,timer:null,slow:false,opened:true}};
+var LUNA_REQ={};
+function spaceOf(id){var p=id.split("-");p.pop();return SPACE_SUBJECTS[p.join("-")]||null}
 function renderLunaStatus(id){
- var st=LUNA_REQ[id];
+ var st=LUNA_REQ[id],space=spaceOf(id);
  var hasChat=!!(st&&st.status==="done"&&st.chat_url);
+ var spaceDone=!!(space&&st&&st.status==="done");
  document.querySelectorAll('[data-start="'+id+'"]').forEach(function(b){
-  b.disabled=!!(st&&st.status==="pending");
-  b.innerHTML=hasChat?ICO.ext+"Abrir chat de Gemini":ICO.luna+"Iniciar con Luna";
-  b.title=hasChat?"Este bloque ya tiene su chat de Gemini creado: ábrelo sin crear otro":"";
+  b.disabled=!!(st&&st.status==="pending")||spaceDone;
+  b.innerHTML=spaceDone?ICO.ext+"Bloque creado en el espacio":hasChat?ICO.ext+"Abrir chat de Gemini":ICO.luna+(space?"Crear en espacio":"Iniciar con Luna");
+  b.title=spaceDone?"Este bloque ya está creado en el espacio «"+space+"»: no se crea otro":hasChat?"Este bloque ya tiene su chat de Gemini creado: ábrelo sin crear otro":space?"Luna manda el prompt a Gemini con los PDF (Helium, nivel de razonamiento alto), lee la respuesta entera y crea el bloque en el espacio «"+space+"»":"Luna crea el chat de Gemini con los PDF, siempre con Helium en nivel de razonamiento alto";
  });
  document.querySelectorAll('[data-luna-status="'+id+'"]').forEach(function(el){
   el.innerHTML="";el.classList.toggle("show",!!st);
@@ -894,14 +930,18 @@ function renderLunaStatus(id){
    var row=document.createElement("div");row.className="prep";
    var dot=document.createElement("span");dot.className="dot";row.appendChild(dot);
    var txt=document.createElement("span");
-   txt.textContent=st.slow?"Luna sigue en ello: está tardando más de lo normal, pero tu chat se está preparando. Deja esta página abierta y aparecerá aquí en cuanto esté.":"Luna está preparando tu chat… subirá los PDF del bloque a Gemini y te dejará el enlace aquí. Tarda un poco; no cierres esta página.";
+   txt.textContent=space?(st.slow?"Luna sigue en ello: está tardando más de lo normal, pero el bloque se está creando en el espacio «"+space+"». Deja esta página abierta y aquí te avisará en cuanto esté.":"Luna está creando el bloque en el espacio… mandará el prompt a Gemini con los PDF (Helium, nivel de razonamiento alto), leerá la respuesta entera y dibujará la parte gráfica limpia en «"+space+"». Tarda un poco; no cierres esta página.")
+    :(st.slow?"Luna sigue en ello: está tardando más de lo normal, pero tu chat se está preparando. Deja esta página abierta y aparecerá aquí en cuanto esté.":"Luna está preparando tu chat… subirá los PDF del bloque a Gemini, con Helium en nivel de razonamiento alto, y te dejará el enlace aquí. Tarda un poco; no cierres esta página.");
    row.appendChild(txt);el.appendChild(row);
-  }else if(st.status==="done"&&st.chat_url){
-   var ready=document.createElement("p");ready.className="ready";ready.textContent="Ya tienes el chat de Gemini de este bloque creado, con los PDF subidos. Ábrelo con el botón de arriba: no hace falta crear otro.";
+  }else if(st.status==="done"&&(st.chat_url||space)){
+   var ready=document.createElement("p");ready.className="ready";
+   ready.textContent=space?"Bloque creado en el espacio «"+space+"», desarrollado y con los dibujos. Ábrelo desde tus espacios: no hace falta crear otro."
+    :"Ya tienes el chat de Gemini de este bloque creado, con los PDF subidos. Ábrelo con el botón de arriba: no hace falta crear otro.";
    el.appendChild(ready);
   }else if(st.status==="error"){
    var err=document.createElement("span");err.className="err";
-   err.textContent="No se pudo preparar, prueba a copiar el prompt y subir los PDF tú, o pulsa «Iniciar con Luna» otra vez.";
+   err.textContent=space?"No se pudo crear el bloque en el espacio, prueba a copiar el prompt y subir los PDF tú, o pulsa «Crear en espacio» otra vez."
+    :"No se pudo preparar, prueba a copiar el prompt y subir los PDF tú, o pulsa «Iniciar con Luna» otra vez.";
    el.appendChild(err);
   }
  });
@@ -917,8 +957,8 @@ function pollLuna(id){
    st.status="done";st.chat_url=row.chat_url;
    if(st.timer)clearInterval(st.timer);
    renderLunaStatus(id);
-   toast("Tu chat de Gemini está listo");
-   if(!st.opened){st.opened=true;try{window.open(st.chat_url,"_blank")}catch(e){}}
+   toast(spaceOf(id)?"Bloque creado en el espacio":"Tu chat de Gemini está listo");
+   if(!spaceOf(id)&&!st.opened){st.opened=true;try{window.open(st.chat_url,"_blank")}catch(e){}}
   }else if(row.status==="error"){
    st.status="error";if(st.timer)clearInterval(st.timer);renderLunaStatus(id);
   }
@@ -928,6 +968,7 @@ function pollLuna(id){
 function startWithLuna(id){
  var prev=LUNA_REQ[id];
  if(prev&&prev.status==="pending")return;
+ if(prev&&prev.status==="done"&&spaceOf(id))return;
  if(prev&&prev.status==="done"&&prev.chat_url){window.open(prev.chat_url,"_blank");return}
  var p=id.split("-"),n=+p.pop(),key=p.join("-");
  var st={status:"pending",started:Date.now(),reqId:null,timer:null,slow:false,opened:false,chat_url:null};
@@ -955,6 +996,7 @@ function loadGeminiChats(){
   var best={};
   rows.forEach(function(row){
    if(!row||row.status!=="done"||!row.chat_url||!/^https:\/\//.test(row.chat_url))return;
+   if(row.chat_url==="https://gemini.google.com/app/f5b72c4e2cce0585")return; /* chat antiguo de Física 2, anterior al flujo «Crear en espacio» */
    var parts=String(row.block_id||"").split("-"),n=+parts.pop(),key=parts.join("-");
    if(!SUBJECTS[key]||!(n>=1&&n<=SUBJECTS[key].blocks.length))return;
    var id=key+"-"+n,rid=row.id==null?0:row.id;
