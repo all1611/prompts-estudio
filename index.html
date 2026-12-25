@@ -940,8 +940,8 @@ function copyText(txt){
 var LUNA_REQ={
  /* Redes bloque 1 ya creado en el espacio «Redes por bloques» */
  "redes-1":{status:"done",chat_url:null,started:0,reqId:null,timer:null,slow:false,opened:true},
- /* Redes bloque 2 (VLSM): chat de Gemini ya creado antes del flujo «Crear en espacio»; se abre ese chat, no se crea el bloque en el espacio */
- "redes-2":{status:"done",chat_url:"https://gemini.google.com/app/1190aedd587c97d5",chatOnly:true,started:0,reqId:null,timer:null,slow:false,opened:true}
+ /* Redes bloque 2 (VLSM) ya creado en el espacio «Redes por bloques» */
+ "redes-2":{status:"done",chat_url:null,started:0,reqId:null,timer:null,slow:false,opened:true}
 };
 function spaceOf(id){var p=id.split("-");p.pop();return SPACE_SUBJECTS[p.join("-")]||null}
 function renderLunaStatus(id){
