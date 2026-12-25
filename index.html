@@ -447,7 +447,7 @@ function extraReason(c,dayKey){
  var when=d===1?"en el plan para mañana":"en el plan para el "+parseISO(c.date).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
  return "Siguiente de "+s.short+" en la cola · examen "+s.exam.split(" ")[0]+" · "+when;
 }
-var SPACE_SUBJECTS={fisica:"Física por bloques",electronica:"Electrónica por bloques"};
+var SPACE_SUBJECTS={fisica:"Física por bloques",electronica:"Electrónica por bloques",redes:"Redes por bloques"};
 function promptFor(key,n){
  var s=SUBJECTS[key],parts=s.blocks[n-1].split("|"),topic=parts[0],files=parts[1].split("; ");
  if(SPACE_SUBJECTS[key]){
@@ -456,6 +456,11 @@ function promptFor(key,n){
     "- Describe con precisión cada dibujo que haga falta para entender el bloque y cada ejercicio: las cargas (signo, valor y posición exacta en el esquema, con ejes y distancias), los vectores de campo y de fuerza (punto de aplicación, dirección, sentido y qué carga los crea, con su etiqueta), las líneas de campo si aportan, las placas o superficies equipotenciales, los conductores con su corriente y el campo magnético (dirección y sentido, con la regla de la mano derecha indicada), y la trayectoria de la partícula si la hay.\n"+
     "- Para cada dibujo di qué elementos van, dónde va cada uno respecto a los demás, qué flechas y etiquetas lleva y qué se quiere ver en él. Luna lo dibujará limpio y bonito en el espacio a partir de tu descripción, así que tiene que poder dibujarlo sin adivinar nada.\n"+
     "- No inventes valores, posiciones ni conexiones: usa solo los datos de los PDF y de los ejercicios del bloque. Si un dato no viene, dilo y deja el dibujo en genérico (por ejemplo q1, q2, d) en vez de inventarte un número.\n"
+   :key==="redes"
+   ?"PARTE GRÁFICA (obligatoria y muy detallada):\n"+
+    "- Describe con precisión cada esquema o tabla que haga falta para entender el bloque y cada ejercicio, según el tipo de bloque: esquemas de red (equipos, routers y switches, sus interfaces y enlaces, la IP y máscara de cada interfaz y qué subred une cada enlace); tablas completas de subredes (dirección de red, máscara en /n y en decimal, primera y última IP útil, broadcast y número de hosts útiles) y de rutas (destino, máscara, siguiente salto e interfaz de salida, indicando la ruta elegida por prefijo más largo); el recorrido de la trama o paquete salto a salto (MAC e IP de origen y destino en cada salto, cuándo se usa ARP y qué cabeceras cambian y cuáles no); y en señales y radioenlace, las gráficas (ejes con unidades, forma de onda o constelación, niveles, ancho de banda y puntos clave con sus valores) y el esquema del enlace (transmisor, receptor, distancia, antenas y ganancias, dónde entra la atenuación y dónde el ruido).\n"+
+    "- Para cada esquema o tabla di qué elementos, filas y columnas van, en qué orden, qué flechas y etiquetas lleva y qué se quiere ver en él. Luna lo dibujará limpio y bonito en el espacio a partir de tu descripción, así que tiene que poder dibujarlo sin adivinar nada.\n"+
+    "- No inventes direcciones, máscaras, rutas, valores ni conexiones: usa solo los datos de los PDF y de los ejercicios del bloque. Si un dato no viene, dilo y déjalo en genérico (por ejemplo red A, máscara /n, router R1) en vez de inventarte un número.\n"
    :"PARTE GRÁFICA (obligatoria y muy detallada):\n"+
     "- Describe con precisión cada circuito que haga falta para entender el bloque y cada ejercicio: el circuito completo, componente a componente, con su valor, sus conexiones nodo a nodo, la referencia de masa, las fuentes con su polaridad, el sentido de las corrientes y la polaridad de las tensiones que se calculan, y dónde se mide la salida. En diodos, Zener y BJT indica además el estado que se supone (ON/OFF, activa/saturación) y qué se comprueba en el dibujo. Si hay función de transferencia o recta de carga, describe la gráfica: ejes, tramos, pendientes y puntos de cambio con sus valores.\n"+
     "- Para cada dibujo di qué elementos van, cómo se conectan entre sí, qué flechas y etiquetas lleva y qué se quiere ver en él. Luna lo dibujará limpio y bonito en el espacio a partir de tu descripción, así que tiene que poder dibujarlo sin adivinar nada.\n"+
@@ -932,12 +937,17 @@ function copyText(txt){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){})}
  return ok;
 }
-var LUNA_REQ={};
+var LUNA_REQ={
+ /* Redes bloque 1 ya creado en el espacio «Redes por bloques» */
+ "redes-1":{status:"done",chat_url:null,started:0,reqId:null,timer:null,slow:false,opened:true},
+ /* Redes bloque 2 (VLSM): chat de Gemini ya creado antes del flujo «Crear en espacio»; se abre ese chat, no se crea el bloque en el espacio */
+ "redes-2":{status:"done",chat_url:"https://gemini.google.com/app/1190aedd587c97d5",chatOnly:true,started:0,reqId:null,timer:null,slow:false,opened:true}
+};
 function spaceOf(id){var p=id.split("-");p.pop();return SPACE_SUBJECTS[p.join("-")]||null}
 function renderLunaStatus(id){
  var st=LUNA_REQ[id],space=spaceOf(id);
  var hasChat=!!(st&&st.status==="done"&&st.chat_url);
- var spaceDone=!!(space&&st&&st.status==="done");
+ var spaceDone=!!(space&&st&&st.status==="done"&&!st.chatOnly);
  document.querySelectorAll('[data-start="'+id+'"]').forEach(function(b){
   b.disabled=!!(st&&st.status==="pending")||spaceDone;
   b.innerHTML=spaceDone?ICO.ext+"Bloque creado en el espacio":hasChat?ICO.ext+"Abrir chat de Gemini":ICO.luna+(space?"Crear en espacio":"Iniciar con Luna");
@@ -955,7 +965,7 @@ function renderLunaStatus(id){
    row.appendChild(txt);el.appendChild(row);
   }else if(st.status==="done"&&(st.chat_url||space)){
    var ready=document.createElement("p");ready.className="ready";
-   ready.textContent=space?"Bloque creado en el espacio «"+space+"», desarrollado y con los dibujos. Ábrelo desde tus espacios: no hace falta crear otro."
+   ready.textContent=(space&&!st.chatOnly)?"Bloque creado en el espacio «"+space+"», desarrollado y con los dibujos. Ábrelo desde tus espacios: no hace falta crear otro."
     :"Ya tienes el chat de Gemini de este bloque creado, con los PDF subidos. Ábrelo con el botón de arriba: no hace falta crear otro.";
    el.appendChild(ready);
   }else if(st.status==="error"){
@@ -988,7 +998,7 @@ function pollLuna(id){
 function startWithLuna(id){
  var prev=LUNA_REQ[id];
  if(prev&&prev.status==="pending")return;
- if(prev&&prev.status==="done"&&spaceOf(id))return;
+ if(prev&&prev.status==="done"&&spaceOf(id)&&!prev.chatOnly)return;
  if(prev&&prev.status==="done"&&prev.chat_url){window.open(prev.chat_url,"_blank");return}
  var p=id.split("-"),n=+p.pop(),key=p.join("-");
  var st={status:"pending",started:Date.now(),reqId:null,timer:null,slow:false,opened:false,chat_url:null};
@@ -1025,7 +1035,7 @@ function loadGeminiChats(){
   Object.keys(best).forEach(function(id){
    var cur=LUNA_REQ[id];
    if(cur&&cur.status==="pending")return; /* peticion en curso en esta sesion */
-   LUNA_REQ[id]={status:"done",chat_url:best[id].chat_url,started:0,reqId:null,timer:null,slow:false,opened:true};
+   LUNA_REQ[id]={status:"done",chat_url:best[id].chat_url,chatOnly:!!(cur&&cur.chatOnly),started:0,reqId:null,timer:null,slow:false,opened:true};
    renderLunaStatus(id);
   });
  })
