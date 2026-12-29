@@ -1064,7 +1064,7 @@ function loadGeminiChats(){
   rows.forEach(function(row){
    if(!row||row.status!=="done"||!row.chat_url||!/^https:\/\//.test(row.chat_url))return;
    if(row.chat_url==="https://gemini.google.com/app/f5b72c4e2cce0585")return; /* chat antiguo de Física 2, anterior al flujo «Crear en espacio» */
-   if(["mate-3","mate-4","mp-3","mp-6","mp-7","electronica-2","fisica-2","mp-4","fisica-3","redes-2"].indexOf(row.block_id)>=0)return; /* chats de estudio borrados en Gemini el 26 y 27/12/2026: no enlazar a ellos */
+   if(["mate-3","mate-4","mp-3","mp-6","mp-7","electronica-2","fisica-2","mp-4","fisica-3","redes-2","fisica-4","mate-5"].indexOf(row.block_id)>=0)return; /* chats de estudio borrados en Gemini (26 y 27/12/2026; Mate B5 el 28/12 y Física B4 el 29/12): no enlazar a ellos */
    var parts=String(row.block_id||"").split("-"),n=+parts.pop(),key=parts.join("-");
    if(!SUBJECTS[key]||!(n>=1&&n<=SUBJECTS[key].blocks.length))return;
    var id=key+"-"+n,rid=row.id==null?0:row.id;
