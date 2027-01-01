@@ -372,17 +372,17 @@ var CAL={
 "2026-12-29":[["fisica",5],["redes",4],["electronica",4]],
 "2026-12-30":[["fisica",5],["mp",8],["fisica",6],["mp",9]],
 "2026-12-31":[["mate",7],["mp",9],["redes",4]],
-"2027-01-01":[["mate",8],["mp",10],["fisica",7]],
+"2027-01-01":[["mate",7],["mp",9],["redes",4],["fisica",7]],
 "2027-01-02":[["fisica",8],["redes",5],["electronica",4]],
-"2027-01-03":[["mp",11],["fisica",9],["electronica",5]],
-"2027-01-04":[["mate",9],["fisica",10],["redes",6]],
-"2027-01-05":[["mp",12],["fisica",11],["electronica",6]],
-"2027-01-06":[["mate",10],["fisica",12],["redes",7],["electronica",7]],
-"2027-01-07":[["mp",13],["fisica",13],["redes",8],["mate",11]],
-"2027-01-08":[["mate",12],["fisica",14],["electronica",8],["electronica",9]],
-"2027-01-09":[["fisica",15],["mate",13],["mp",14],["REPASO","fallos-0901"]],
+"2027-01-03":[["mp",10],["fisica",9],["electronica",5]],
+"2027-01-04":[["mate",8],["fisica",10],["redes",6]],
+"2027-01-05":[["mp",11],["fisica",11],["electronica",6]],
+"2027-01-06":[["mate",9],["fisica",12],["redes",7],["electronica",7]],
+"2027-01-07":[["mp",12],["fisica",13],["redes",8],["mate",10]],
+"2027-01-08":[["mate",11],["fisica",14],["electronica",8],["electronica",9]],
+"2027-01-09":[["fisica",15],["mate",12],["mp",13],["REPASO","fallos-0901"]],
 "2027-01-10":[["REPASO","mate-1"],["REPASO","mate-2"],["REPASO","mate-3"],["REPASO","mate-4"]],
-"2027-01-11":["EXAMEN Matemáticas I · 10:00",["mp",15],["REPASO","mp-tarde"]],
+"2027-01-11":["EXAMEN Matemáticas I · 10:00",["mp",14],["REPASO","mp-tarde"]],
 "2027-01-12":["EXAMEN Metodología de la programación · 10:00",["REPASO","fisica-tarde"]],
 "2027-01-13":["EXAMEN Física · 10:00",["redes",9]],
 "2027-01-14":[["redes",10],["electronica",10],["electronica",11]],
@@ -395,8 +395,8 @@ var CAL={
 "2027-01-21":"EXAMEN Fundamentos de electrónica · 10:00"
 };
 var TIMES=["11:00","11:55","16:30","17:25","18:20"];
-var DAY_TIMES={"2027-01-01":["16:30","17:25","18:20"],"2027-01-06":["16:30","17:25","18:20","19:15"],"2027-01-11":["","16:30","17:25"],"2027-01-12":["","16:30"],"2027-01-13":["","16:30"],"2027-01-18":["","16:30"]};
-var DAY_NOTE={"2027-01-01":"Mañana libre · 3 bloques por la tarde","2027-01-06":"Mañana libre · 4 bloques por la tarde","2027-01-10":"Día entero de Matemáticas I: solo ejercicios de examen"};
+var DAY_TIMES={"2027-01-01":["16:30","17:25","18:20","19:15"],"2027-01-06":["16:30","17:25","18:20","19:15"],"2027-01-11":["","16:30","17:25"],"2027-01-12":["","16:30"],"2027-01-13":["","16:30"],"2027-01-18":["","16:30"]};
+var DAY_NOTE={"2027-01-01":"Mañana libre · 4 bloques por la tarde","2027-01-06":"Mañana libre · 4 bloques por la tarde","2027-01-10":"Día entero de Matemáticas I: solo ejercicios de examen"};
 var DAY_EXTRAS={};
 var SEED_DONE={"mp-1":1,"mate-1":1,"fisica-1":1,"mp-2":1,"mate-2":1,"electronica-1":1,"redes-1":1,"mate-3":1,"mp-6":1,"electronica-2":1,"electronica-3":1,"mp-7":1,"mate-4":1,"mp-3":1,"fisica-2":1};
 var DONE={};Object.keys(SEED_DONE).forEach(function(id){DONE[id]=1});
@@ -1064,7 +1064,7 @@ function loadGeminiChats(){
   rows.forEach(function(row){
    if(!row||row.status!=="done"||!row.chat_url||!/^https:\/\//.test(row.chat_url))return;
    if(row.chat_url==="https://gemini.google.com/app/f5b72c4e2cce0585")return; /* chat antiguo de Física 2, anterior al flujo «Crear en espacio» */
-   if(["mate-3","mate-4","mp-3","mp-6","mp-7","electronica-2","fisica-2","mp-4","fisica-3","redes-2","fisica-4","mate-5","mate-6","mp-5"].indexOf(row.block_id)>=0)return; /* chats de estudio borrados en Gemini (26 y 27/12/2026; Mate B5 el 28/12, Física B4 el 29/12 y Mate B6 y MP B5 el 30/12): no enlazar a ellos */
+   if(["mate-3","mate-4","mp-3","mp-6","mp-7","electronica-2","fisica-2","mp-4","fisica-3","redes-2","fisica-4","mate-5","mate-6","mp-5","mp-8"].indexOf(row.block_id)>=0)return; /* chats de estudio borrados en Gemini (26 y 27/12/2026; Mate B5 el 28/12, Física B4 el 29/12, Mate B6 y MP B5 el 30/12 y MP B8 el 31/12/2026): no enlazar a ellos */
    var parts=String(row.block_id||"").split("-"),n=+parts.pop(),key=parts.join("-");
    if(!SUBJECTS[key]||!(n>=1&&n<=SUBJECTS[key].blocks.length))return;
    var id=key+"-"+n,rid=row.id==null?0:row.id;
